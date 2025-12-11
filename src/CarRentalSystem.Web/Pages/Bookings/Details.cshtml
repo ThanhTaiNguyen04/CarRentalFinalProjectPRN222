@@ -1,0 +1,292 @@
+@page
+@model CarRentalSystem.Web.Pages.Bookings.DetailsModel
+@{
+    ViewData["Title"] = "Chi tiết booking";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-page="/Bookings/MyBookings">Chuyến của tôi</a></li>
+            <li class="breadcrumb-item active">Chi tiết booking #@Model.Booking.BookingId</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Single Card with All Information -->
+            <div class="card shadow-sm border-start border-4 @(Model.Booking.Status == "Confirmed" ? "border-success" : Model.Booking.Status == "Pending" ? "border-warning" : Model.Booking.Status == "Completed" ? "border-primary" : "border-danger")">
+                <div class="card-body p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div>
+                            <h4 class="mb-1 fw-bold">Booking #@Model.Booking.BookingId</h4>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> Đặt lúc @Model.Booking.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                        </div>
+                        <div>
+                            @if (Model.Booking.Status == "Pending")
+                            {
+                                <span class="badge rounded-pill bg-warning text-dark fs-6">Chờ xác nhận</span>
+                            }
+                            else if (Model.Booking.Status == "Confirmed")
+                            {
+                                <span class="badge rounded-pill bg-success fs-6">Đã xác nhận</span>
+                            }
+                            else if (Model.Booking.Status == "Completed")
+                            {
+                                <span class="badge rounded-pill bg-primary fs-6">Hoàn thành</span>
+                            }
+                            else if (Model.Booking.Status == "Cancelled")
+                            {
+                                <span class="badge rounded-pill bg-danger fs-6">Đã hủy</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Customer Information -->
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-person-circle text-primary me-2"></i>Thông tin người thuê</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-person-fill text-muted me-2 fs-5"></i>
+                                    <div>
+                                        <small class="text-muted d-block">Họ tên</small>
+                                        <strong>@(!string.IsNullOrEmpty(Model.Booking.CustomerName) ? Model.Booking.CustomerName : Model.Booking.UserName)</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-telephone-fill text-muted me-2 fs-5"></i>
+                                    <div>
+                                        <small class="text-muted d-block">Số điện thoại</small>
+                                        <strong>@(!string.IsNullOrEmpty(Model.Booking.CustomerPhone) ? Model.Booking.CustomerPhone : "Chưa cập nhật")</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-envelope-fill text-muted me-2 fs-5"></i>
+                                    <div>
+                                        <small class="text-muted d-block">Email</small>
+                                        <strong class="small">@(!string.IsNullOrEmpty(Model.Booking.CustomerEmail) ? Model.Booking.CustomerEmail : "Chưa cập nhật")</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Car Information -->
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-car-front-fill text-primary me-2"></i>Thông tin xe</h6>
+                        <div class="bg-light p-3 rounded border">
+                            <h6 class="fw-bold text-dark mb-0">@Model.Booking.CarName</h6>
+                        </div>
+                    </div>
+
+                    <!-- Rental Period -->
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-calendar-range text-success me-2"></i>Thời gian thuê xe</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-success bg-opacity-10 rounded border border-success">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-calendar3 text-success fs-4 me-2"></i>
+                                        <strong class="text-success">Nhận xe</strong>
+                                    </div>
+                                    <div class="text-dark fw-semibold mb-1">@Model.Booking.PickupDate.ToString("dd/MM/yyyy")</div>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-geo-alt-fill"></i> 
+                                        @(!string.IsNullOrEmpty(Model.Booking.PickupLocation) ? Model.Booking.PickupLocation : "Chưa cập nhật")
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-danger bg-opacity-10 rounded border border-danger">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-calendar-check text-danger fs-4 me-2"></i>
+                                        <strong class="text-danger">Trả xe</strong>
+                                    </div>
+                                    <div class="text-dark fw-semibold mb-1">@Model.Booking.ReturnDate.ToString("dd/MM/yyyy")</div>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-geo-alt-fill"></i> 
+                                        @(!string.IsNullOrEmpty(Model.Booking.ReturnLocation) ? Model.Booking.ReturnLocation : "Chưa cập nhật")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mt-3 mb-0 d-flex align-items-center">
+                            <i class="bi bi-hourglass-split fs-5 me-2"></i> 
+                            <strong>Tổng thời gian: @Model.Booking.RentalDays ngày</strong>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    @if (Model.Booking.Payment != null)
+                    {
+                        <div class="mb-4 pb-4 border-bottom">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card text-info me-2"></i>Thông tin thanh toán</h6>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Phương thức:</span>
+                                        <span class="badge bg-secondary">@Model.Booking.Payment.PaymentMethod</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Trạng thái:</span>
+                                        @if (Model.Booking.Payment.PaymentStatus == "Completed")
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Đã thanh toán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Chờ thanh toán</span>
+                                        }
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.Booking.Payment.TransactionId))
+                                {
+                                    <div class="col-12 mt-2">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">Mã giao dịch:</span>
+                                            <code>@Model.Booking.Payment.TransactionId</code>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Additional Information & Price Summary -->
+                    <div class="row g-4">
+                        <!-- Left: Additional Info -->
+                        <div class="col-md-6">
+                            @if (!string.IsNullOrEmpty(Model.Booking.DiscountCode) || !string.IsNullOrEmpty(Model.Booking.SpecialRequests))
+                            {
+                                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-warning me-2"></i>Thông tin thêm</h6>
+                                
+                                @if (!string.IsNullOrEmpty(Model.Booking.DiscountCode))
+                                {
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center bg-success bg-opacity-10 p-2 rounded border border-success">
+                                            <span><i class="bi bi-tag-fill text-success me-1"></i> <strong>@Model.Booking.DiscountCode</strong></span>
+                                            <span class="text-success fw-bold">-@Model.Booking.DiscountAmount.ToString("N0") ₫</span>
+                                        </div>
+                                    </div>
+                                }
+                                
+                                @if (!string.IsNullOrEmpty(Model.Booking.SpecialRequests))
+                                {
+                                    <div class="bg-light p-3 rounded border">
+                                        <small class="text-muted d-block mb-1 fw-semibold"><i class="bi bi-chat-dots me-1"></i>Ghi chú đặc biệt</small>
+                                        <p class="mb-0 small">@Model.Booking.SpecialRequests</p>
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <!-- Right: Price Summary -->
+                        <div class="col-md-6">
+                            <div class="bg-primary bg-opacity-10 p-4 rounded border border-primary">
+                                <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-receipt me-2"></i>Chi tiết thanh toán</h6>
+                                
+                                <div class="d-flex justify-content-between mb-2 pb-2">
+                                    <span class="text-muted">Số ngày thuê</span>
+                                    <strong>@Model.Booking.RentalDays ngày</strong>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between mb-2 pb-2">
+                                    <span class="text-muted">Đơn giá</span>
+                                    <span>@(Model.Booking.DailyRate > 0 ? Model.Booking.DailyRate.ToString("N0") : ((Model.Booking.TotalCost + Model.Booking.DiscountAmount) / Model.Booking.RentalDays).ToString("N0")) ₫/ngày</span>
+                                </div>
+
+                                @if (Model.Booking.DiscountAmount > 0)
+                                {
+                                    <div class="d-flex justify-content-between mb-2 pb-2 text-success">
+                                        <span><i class="bi bi-tag-fill me-1"></i>Giảm giá</span>
+                                        <strong>-@Model.Booking.DiscountAmount.ToString("N0") ₫</strong>
+                                    </div>
+                                }
+                                
+                                <hr class="my-3"/>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="fs-5">Tổng cộng</strong>
+                                    <h3 class="text-primary fw-bold mb-0">@Model.Booking.TotalAmount.ToString("N0") ₫</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    @if (Model.Booking.Status == "Pending" || Model.Booking.Status == "Confirmed")
+                    {
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="row g-2">
+                                @if (Model.Booking.Status == "Pending")
+                                {
+                                    <div class="col-md-6">
+                                        <a asp-page="/Bookings/Edit" asp-route-id="@Model.Booking.BookingId" class="btn btn-primary w-100">
+                                            <i class="bi bi-pencil-square"></i> Chỉnh sửa booking
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <form method="post" asp-page-handler="Cancel" class="d-inline w-100">
+                                            <input type="hidden" name="bookingId" value="@Model.Booking.BookingId" />
+                                            <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Bạn có chắc muốn hủy booking này?')">
+                                                <i class="bi bi-x-circle"></i> Hủy booking
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (Model.Booking.Status == "Confirmed")
+                                {
+                                    <div class="col-md-6">
+                                        <div class="alert alert-success mb-0 text-center">
+                                            <i class="bi bi-check-circle-fill fs-5"></i>
+                                            <div class="fw-semibold">Booking đã được xác nhận</div>
+                                            <small>Sẵn sàng nhận xe</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a asp-page="/Bookings/Edit" asp-route-id="@Model.Booking.BookingId" class="btn btn-outline-primary w-100 mb-2">
+                                            <i class="bi bi-pencil"></i> Chỉnh sửa
+                                        </a>
+                                        <form method="post" asp-page-handler="Cancel">
+                                            <input type="hidden" name="bookingId" value="@Model.Booking.BookingId" />
+                                            <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Bạn có chắc muốn hủy booking này?')">
+                                                <i class="bi bi-x-circle"></i> Hủy
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Support Info -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-headset text-primary fs-4 me-3"></i>
+                                <div>
+                                    <div class="fw-semibold">Cần hỗ trợ?</div>
+                                    <small class="text-muted">Liên hệ với chúng tôi</small>
+                                </div>
+                            </div>
+                            <a href="tel:1900xxxx" class="btn btn-outline-primary">
+                                <i class="bi bi-telephone"></i> 1900 xxxx
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

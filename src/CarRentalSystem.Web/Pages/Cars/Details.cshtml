@@ -1,0 +1,764 @@
+@page "{id:int}"
+@model CarRentalSystem.Web.Pages.Cars.DetailsModel
+@{
+    ViewData["Title"] = Model.Car?.Name ?? "Car Details";
+}
+
+<style>
+    /* Tăng min-height cho trang Details để footer xuống thấp */
+    .main-content {
+        min-height: calc(100vh - 72px - 50px) !important;
+    }
+</style>
+
+@if (Model.Car != null)
+{
+    <div class="container mt-4 mb-5">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-page="/Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-page="/Cars/Index">Xe tự lái</a></li>
+                <li class="breadcrumb-item active">@Model.Car.Brand @Model.Car.Model</li>
+            </ol>
+        </nav>
+
+        <!-- Car Title and Info -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold mb-2">@Model.Car.Brand @Model.Car.Model @Model.Car.Year</h2>
+                <div class="d-flex align-items-center gap-3 text-muted">
+                    @if (Model.Car.AverageRating > 0)
+                    {
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-star-fill text-warning me-1"></i>
+                            <span class="fw-bold">@Model.Car.AverageRating.ToString("0.0")</span>
+                        </div>
+                    }
+                    <span>•</span>
+                    <div>
+                        <i class="bi bi-geo-alt"></i>
+                        <span>@(!string.IsNullOrEmpty(Model.Car.Location) ? Model.Car.Location : "Quận Tân Bình, TP. Hồ Chí Minh")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column: Image and Details -->
+            <div class="col-lg-8 mb-4">
+                <!-- Car Image Gallery -->
+                <div class="car-image-gallery mb-4">
+                    @{
+                        var primaryImage = Model.Car.CarImages.FirstOrDefault(i => i.IsPrimary) ?? Model.Car.CarImages.FirstOrDefault();
+                        var secondaryImages = Model.Car.CarImages.Where(i => !i.IsPrimary).Take(2).ToList();
+                    }
+                    
+                    <div class="row g-2">
+                        <!-- Main Image -->
+                        <div class="col-md-8">
+                            <img src="@(primaryImage?.ImageUrl ?? "/images/default-car.jpg")" 
+                                 class="img-fluid rounded-3 w-100" 
+                                 alt="@Model.Car.Brand @Model.Car.Model" 
+                                 style="height: 400px; object-fit: cover;">
+                        </div>
+                        <!-- Secondary Images -->
+                        <div class="col-md-4">
+                            <div class="d-flex flex-column gap-2">
+                                @if (secondaryImages.Count > 0)
+                                {
+                                    <img src="@secondaryImages[0].ImageUrl" 
+                                         class="img-fluid rounded-3 w-100" 
+                                         alt="@Model.Car.Brand @Model.Car.Model" 
+                                         style="height: 196px; object-fit: cover;">
+                                }
+                                @if (secondaryImages.Count > 1)
+                                {
+                                    <img src="@secondaryImages[1].ImageUrl" 
+                                         class="img-fluid rounded-3 w-100" 
+                                         alt="@Model.Car.Brand @Model.Car.Model" 
+                                         style="height: 196px; object-fit: cover;">
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin xe -->
+                <div>
+                    <!-- Đặc điểm -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Đặc điểm</h5>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 bg-light rounded-3 h-100">
+                                    <i class="bi bi-gear text-primary fs-3 mb-2 d-block"></i>
+                                    <div class="text-muted small">Truyền động</div>
+                                    <div class="fw-bold">@Model.Car.TransmissionType</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 bg-light rounded-3 h-100">
+                                    <i class="bi bi-people text-primary fs-3 mb-2 d-block"></i>
+                                    <div class="text-muted small">Số ghế</div>
+                                    <div class="fw-bold">@Model.Car.SeatingCapacity chỗ</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 bg-light rounded-3 h-100">
+                                    <i class="bi bi-fuel-pump text-primary fs-3 mb-2 d-block"></i>
+                                    <div class="text-muted small">Nhiên liệu</div>
+                                    <div class="fw-bold">@Model.Car.FuelType</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 bg-light rounded-3 h-100">
+                                    <i class="bi bi-speedometer text-primary fs-3 mb-2 d-block"></i>
+                                    <div class="text-muted small">Quãng đường</div>
+                                    <div class="fw-bold">@Model.Car.Mileage km</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Mô tả -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Mô tả</h5>
+                        <p class="text-muted mb-3">
+                            Xe được trang bị đầy đủ các tiện nghi hiện đại, phù hợp cho các chuyến đi dài hay di chuyển trong thành phố. 
+                            Xe luôn được bảo dưỡng định kỳ và vệ sinh sạch sẽ trước khi giao cho khách hàng.
+                        </p>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="small">Bluetooth, Cổng USB</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="small">Camera hành trình</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="small">Cảm biến lùi, Camera lùi</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="small">Định vị GPS, Cảnh báo tốc độ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Chủ xe -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Chủ xe</h5>
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="d-flex align-items-center">
+                                @if (!string.IsNullOrEmpty(Model.Car.OwnerName))
+                                {
+                                    <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(Model.Car.OwnerName)&size=60&background=random" 
+                                         class="rounded-circle me-3" 
+                                         alt="@Model.Car.OwnerName" 
+                                         width="60" height="60">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">@Model.Car.OwnerName.ToUpper()</h6>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-star-fill"></i> @Model.Car.OwnerRating.ToString("0.0")
+                                            </span>
+                                            <span class="text-muted small">
+                                                <i class="bi bi-car-front"></i> @Model.Car.OwnerTotalTrips chuyến
+                                            </span>
+                                            <span class="text-muted small">
+                                                <i class="bi bi-shield-check"></i> Đã xác thực
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <img src="https://via.placeholder.com/60" class="rounded-circle me-3" alt="Owner" width="60" height="60">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">CHỦ XE</h6>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-star-fill"></i> 5.0
+                                            </span>
+                                            <span class="text-muted small">
+                                                <i class="bi bi-car-front"></i> 0 chuyến
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Điều khoản -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Điều khoản</h5>
+                        <div class="p-3 border rounded-3">
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>Quy định giới hạn quãng đường
+                                </h6>
+                                <p class="text-muted small mb-0">Giới hạn 300 km/ngày. Phụ thu 5,000đ/km cho khoảng cách vượt giới hạn.</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>Chính sách nhiên liệu
+                                </h6>
+                                <p class="text-muted small mb-0">Nhận xe với bình xăng đầy, trả xe với mức xăng như cũ. Nếu thiếu, khách vui lòng hoàn trả chi phí xăng cho chủ xe.</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>Giấy tờ thuê xe
+                                </h6>
+                                <p class="text-muted small mb-0">CMND (bản gốc) & Bằng lái xe (bản gốc) phù hợp với loại xe thuê.</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>Thanh toán và đặt cọc
+                                </h6>
+                                <p class="text-muted small mb-0">Khách hàng đặt cọc 30% giá trị chuyến đi hoặc 15 triệu (tùy theo giá trị nào nhỏ hơn).</p>
+                            </div>
+                            <div>
+                                <h6 class="fw-semibold mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>Chính sách hủy chuyến
+                                </h6>
+                                <p class="text-muted small mb-0">Miễn phí hủy chuyến trong vòng 1h sau khi đặt cọc. Khách hủy chuyến trong vòng 7 ngày trước chuyến đi sẽ được hoàn 70% tiền cọc.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Vị trí xe -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Vị trí xe</h5>
+                        <div class="p-3 border rounded-3">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div>
+                                        <i class="bi bi-geo-alt text-primary me-2"></i>
+                                        <span id="defaultLocation">
+                                            @if (!string.IsNullOrEmpty(Model.Car.Location))
+                                            {
+                                                <span>@Model.Car.Location</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Quận Tân Bình, TP. Hồ Chí Minh</span>
+                                            }
+                                        </span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="alert('Vui lòng đặt xe để nhận địa chỉ chi tiết')">
+                                        <i class="bi bi-map"></i> Xem bản đồ
+                                    </button>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Địa chỉ chi tiết sẽ hiển thị sau khi đặt cọc
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Đánh giá -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-star-fill text-warning me-2"></i> 
+                            @if (Model.Car.AverageRating > 0)
+                            {
+                                <span>@Model.Car.AverageRating.ToString("0.0") • @Model.Car.TotalReviews đánh giá</span>
+                            }
+                            else
+                            {
+                                <span>Đánh giá</span>
+                            }
+                        </h5>
+
+                        @if (Model.Reviews != null && Model.Reviews.Any())
+                        {
+                            @foreach (var review in Model.Reviews.Take(3))
+                            {
+                                <div class="mb-3 p-3 bg-light rounded-3">
+                                    <div class="d-flex align-items-start">
+                                        <img src="https://via.placeholder.com/50" class="rounded-circle me-3" alt="@review.UserName" width="50" height="50">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="mb-0 fw-bold">@review.UserName</h6>
+                                                <small class="text-muted">@review.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                            </div>
+                                            <div class="text-warning mb-2">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="bi bi-star@(i <= review.Rating ? "-fill" : "")"></i>
+                                                }
+                                            </div>
+                                            <p class="mb-0 text-muted">@review.Comment</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted text-center mb-0">Chưa có đánh giá</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Booking Card -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-booking-card">
+                    <div class="card-body p-4">
+                        <!-- Giá gốc -->
+                        <div class="price-section mb-3">
+                            <div class="d-flex align-items-baseline justify-content-between">
+                                <div>
+                                    <h3 class="fw-bold text-dark mb-0">
+                                        <span id="dailyRateDisplay">@Model.Car.DailyRate.ToString("N0")</span>đ
+                                    </h3>
+                                    <span class="text-muted small">/ngày</span>
+                                </div>
+                                @if (Model.Car.IsAvailable)
+                                {
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="bi bi-check-circle-fill"></i> Sẵn sàng
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        <i class="bi bi-x-circle-fill"></i> Không khả dụng
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        @if (Model.Car.IsAvailable)
+                        {
+                            var userId = HttpContext.Session.GetString("UserId");
+                            if (!string.IsNullOrEmpty(userId))
+                            {
+                                <!-- Booking Form -->
+                                <form id="bookingForm" asp-page="/Bookings/Create" method="get">
+                                    <input type="hidden" name="carId" value="@Model.Car.CarId" />
+                                    <input type="hidden" id="dailyRateValue" value="@Model.Car.DailyRate" />
+                                    
+                                    <!-- Date Pickers -->
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold mb-2">Nhận xe</label>
+                                        <div class="row g-2">
+                                            <div class="col-7">
+                                                <input type="date" 
+                                                       id="pickupDate" 
+                                                       name="pickupDate" 
+                                                       class="form-control form-control-sm" 
+                                                       required
+                                                       min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                                            </div>
+                                            <div class="col-5">
+                                                <input type="time" 
+                                                       id="pickupTime" 
+                                                       name="pickupTime" 
+                                                       class="form-control form-control-sm" 
+                                                       value="21:00" 
+                                                       required>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold mb-2">Trả xe</label>
+                                        <div class="row g-2">
+                                            <div class="col-7">
+                                                <input type="date" 
+                                                       id="returnDate" 
+                                                       name="returnDate" 
+                                                       class="form-control form-control-sm" 
+                                                       required
+                                                       min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
+                                            </div>
+                                            <div class="col-5">
+                                                <input type="time" 
+                                                       id="returnTime" 
+                                                       name="returnTime" 
+                                                       class="form-control form-control-sm" 
+                                                       value="20:00" 
+                                                       required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-warning py-2 px-3 mb-3" role="alert" style="display:none;" id="dateWarning">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                        <small>Xe bận trong khoảng thời gian trên. Vui lòng đặt xe khác hoặc thay đổi lịch trình</small>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <!-- Địa điểm giao nhận xe -->
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold mb-2">Địa điểm giao nhận xe</label>
+                                        
+                                        <div class="form-check mb-2 p-2 border rounded bg-light">
+                                            <input class="form-check-input" 
+                                                   type="radio" 
+                                                   name="deliveryOption" 
+                                                   id="pickupSelf" 
+                                                   value="self" 
+                                                   checked>
+                                            <label class="form-check-label w-100 small" for="pickupSelf">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span>Tôi tự đến lấy xe</span>
+                                                    <span class="badge bg-success-subtle text-success">Miễn phí</span>
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">
+                                                    @if (!string.IsNullOrEmpty(Model.Car.Location))
+                                                    {
+                                                        <span>@Model.Car.Location</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>Địa chỉ sẽ được xác nhận sau khi đặt xe</span>
+                                                    }
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                        <div class="form-check p-2 border rounded">
+                                            <input class="form-check-input" 
+                                                   type="radio" 
+                                                   name="deliveryOption" 
+                                                   id="deliveryToLocation" 
+                                                   value="delivery">
+                                            <label class="form-check-label w-100 small" for="deliveryToLocation">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span>Tôi muốn được giao xe tận nơi</span>
+                                                    <span class="badge bg-info-subtle text-info">Liên hệ</span>
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Chủ xe sẽ liên hệ để xác nhận địa điểm và phí giao xe</div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <!-- Chi tiết giá -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small text-muted">Đơn giá thuê</span>
+                                            <span class="small">
+                                                <span id="subtotalDisplay">0</span>đ
+                                            </span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small text-muted">Bảo hiểm thuê xe</span>
+                                            <span class="small">
+                                                <span id="insuranceDisplay">0</span>đ
+                                            </span>
+                                        </div>
+                                        <div class="small text-muted mb-2" style="font-size: 0.75rem;">Bảo hiểm bổ sung</div>
+                                        <div class="form-check ps-0 mb-2">
+                                            <label class="form-check-label w-100 d-flex justify-content-between align-items-center small">
+                                                <div class="d-flex align-items-center">
+                                                    <input class="form-check-input me-2" type="checkbox" id="additionalInsurance">
+                                                    <span>Bảo hiểm người trên xe <i class="bi bi-info-circle text-muted"></i></span>
+                                                </div>
+                                                <span class="text-muted">Liên hệ</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="small fw-semibold">Tổng cộng</span>
+                                        <span class="fw-bold">
+                                            <span id="totalBeforeDiscountDisplay">0</span>đ
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span class="small text-muted">Phí giao nhận xe</span>
+                                        <span class="small text-success fw-semibold">Miễn phí</span>
+                                    </div>
+
+                                    <!-- Mã giảm giá -->
+                                    <div class="mb-3">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-percent text-warning me-2"></i>
+                                            <span class="small fw-semibold">Chương trình giảm giá</span>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" 
+                                                   id="discountCode" 
+                                                   name="discountCode" 
+                                                   class="form-control" 
+                                                   placeholder="Nhập mã khuyến mãi">
+                                            <button class="btn btn-outline-primary" type="button" id="applyDiscount">
+                                                Áp dụng
+                                            </button>
+                                        </div>
+                                        <small class="text-success d-none" id="discountSuccess">
+                                            <i class="bi bi-check-circle-fill"></i> <span id="discountMessage"></span>
+                                        </small>
+                                        <small class="text-danger d-none" id="discountError">
+                                            <i class="bi bi-x-circle-fill"></i> Mã không hợp lệ
+                                        </small>
+                                        <div class="d-flex justify-content-between mt-2 d-none" id="discountRow">
+                                            <span class="small text-success">Giảm giá</span>
+                                            <span class="small text-success">-<span id="discountAmountDisplay">0</span>đ</span>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <!-- Tổng tiền cuối cùng -->
+                                    <div class="d-flex justify-content-between mb-4">
+                                        <span class="fw-bold">Thành tiền</span>
+                                        <h4 class="fw-bold text-primary mb-0">
+                                            <span id="finalTotalDisplay">0</span>đ
+                                        </h4>
+                                    </div>
+
+                                    <!-- Button Thuê xe -->
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg" id="bookNowBtn">
+                                            <i class="bi bi-lightning-charge-fill"></i> CHỌN THUÊ
+                                        </button>
+                                    </div>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info mb-0">
+                                    <i class="bi bi-info-circle"></i> Vui lòng <a asp-page="/Auth/Login" class="fw-bold">đăng nhập</a> để thuê xe.
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> Không tìm thấy xe.
+        </div>
+        <a asp-page="/Cars/Index" class="btn btn-primary">Quay lại danh sách</a>
+    </div>
+}
+
+<style>
+    .sticky-booking-card {
+        position: sticky;
+        top: 20px;
+    }
+
+    .car-image-gallery .row {
+        margin: 0;
+    }
+    
+    @@media (max-width: 991.98px) {
+        .sticky-booking-card {
+            position: relative;
+            top: 0;
+        }
+    }
+
+    .review-item:last-child {
+        border-bottom: none !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .rounded-3 {
+        border-radius: 12px !important;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+
+    .btn-lg {
+        padding: 14px 24px;
+        font-weight: 600;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-item a {
+        color: #6c757d;
+        text-decoration: none;
+    }
+
+    .breadcrumb-item a:hover {
+        color: var(--bs-primary);
+    }
+
+    .bg-success-subtle {
+        background-color: #d1e7dd !important;
+    }
+
+    .bg-danger-subtle {
+        background-color: #f8d7da !important;
+    }
+
+    .text-success {
+        color: #198754 !important;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+    }
+
+    /* Đảm bảo content không bị dính footer */
+    .container {
+        margin-bottom: 60px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const pickupDateInput = document.getElementById('pickupDate');
+        const returnDateInput = document.getElementById('returnDate');
+        const dailyRate = parseFloat(document.getElementById('dailyRateValue').value);
+        
+        // Khởi tạo giá trị mặc định
+        if (pickupDateInput && returnDateInput) {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 8);
+            
+            pickupDateInput.value = tomorrow.toISOString().split('T')[0];
+            returnDateInput.value = nextWeek.toISOString().split('T')[0];
+            
+            // Tính toán giá ban đầu
+            calculatePrice();
+        }
+        
+        // Lắng nghe thay đổi ngày
+        if (pickupDateInput) pickupDateInput.addEventListener('change', calculatePrice);
+        if (returnDateInput) returnDateInput.addEventListener('change', calculatePrice);
+        
+        // Xử lý áp dụng mã giảm giá
+        const applyDiscountBtn = document.getElementById('applyDiscount');
+        if (applyDiscountBtn) {
+            applyDiscountBtn.addEventListener('click', function() {
+                const discountCode = document.getElementById('discountCode').value.trim();
+                
+                if (!discountCode) {
+                    showDiscountError();
+                    return;
+                }
+                
+                // Giả lập validate mã giảm giá (tạm thời)
+                // TODO: Call API để validate thực tế
+                const validCodes = {
+                    'MIOTO100': 100000,
+                    'DISCOUNT50': 50000,
+                    'SAVE200': 200000
+                };
+                
+                if (validCodes[discountCode.toUpperCase()]) {
+                    const discountAmount = validCodes[discountCode.toUpperCase()];
+                    applyDiscount(discountAmount, discountCode);
+                } else {
+                    showDiscountError();
+                }
+            });
+        }
+        
+        function calculatePrice() {
+            const pickupDate = new Date(pickupDateInput.value);
+            const returnDate = new Date(returnDateInput.value);
+            
+            // Validate dates
+            if (returnDate <= pickupDate) {
+                document.getElementById('dateWarning').style.display = 'block';
+                document.getElementById('bookNowBtn').disabled = true;
+                return;
+            } else {
+                document.getElementById('dateWarning').style.display = 'none';
+                document.getElementById('bookNowBtn').disabled = false;
+            }
+            
+            // Tính số ngày
+            const diffTime = Math.abs(returnDate - pickupDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            // Tính giá
+            const subtotal = dailyRate * diffDays;
+            const insurance = Math.round(subtotal * 0.1); // 10% bảo hiểm
+            const totalBeforeDiscount = subtotal + insurance;
+            
+            // Hiển thị
+            document.getElementById('subtotalDisplay').textContent = formatNumber(subtotal) + ' × ' + diffDays + ' ngày';
+            document.getElementById('insuranceDisplay').textContent = formatNumber(insurance);
+            document.getElementById('totalBeforeDiscountDisplay').textContent = formatNumber(totalBeforeDiscount);
+            
+            // Áp dụng giảm giá nếu có
+            const discountRow = document.getElementById('discountRow');
+            let finalTotal = totalBeforeDiscount;
+            
+            if (discountRow && !discountRow.classList.contains('d-none')) {
+                const discountAmount = parseInt(document.getElementById('discountAmountDisplay').textContent.replace(/\./g, ''));
+                finalTotal = totalBeforeDiscount - discountAmount;
+            }
+            
+            document.getElementById('finalTotalDisplay').textContent = formatNumber(finalTotal);
+        }
+        
+        function applyDiscount(discountAmount, code) {
+            document.getElementById('discountError').classList.add('d-none');
+            document.getElementById('discountSuccess').classList.remove('d-none');
+            document.getElementById('discountRow').classList.remove('d-none');
+            document.getElementById('discountMessage').textContent = 'Áp dụng mã "' + code + '" thành công!';
+            document.getElementById('discountAmountDisplay').textContent = formatNumber(discountAmount);
+            
+            // Tính lại giá
+            calculatePrice();
+        }
+        
+        function showDiscountError() {
+            document.getElementById('discountSuccess').classList.add('d-none');
+            document.getElementById('discountError').classList.remove('d-none');
+            document.getElementById('discountRow').classList.add('d-none');
+        }
+        
+        function formatNumber(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+    });
+</script>

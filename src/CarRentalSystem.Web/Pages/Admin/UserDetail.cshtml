@@ -1,0 +1,232 @@
+@page "{id:int}"
+@model CarRentalSystem.Web.Pages.Admin.UserDetailModel
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="bi bi-person-circle text-primary me-2"></i>
+                        Chi tiết người dùng
+                    </h2>
+                    <p class="text-muted mb-0">Thông tin chi tiết và lịch sử hoạt động</p>
+                </div>
+                <a href="/Admin/Users" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                </a>
+            </div>
+
+            @if (Model.UserInfo == null)
+            {
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Không tìm thấy người dùng
+                </div>
+            }
+            else
+            {
+                <!-- User Info Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-3 text-center mb-4 mb-md-0">
+                                <div class="avatar-large mx-auto mb-3">
+                                    @if (!string.IsNullOrEmpty(Model.UserInfo.FullName))
+                                    {
+                                        <span>@Model.UserInfo.FullName.Substring(0, 1).ToUpper()</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-person fs-1"></i>
+                                    }
+                                </div>
+                                @{
+                                    var roleBadge = Model.UserInfo.Role switch
+                                    {
+                                        "Admin" => "bg-warning text-dark",
+                                        "Staff" => "bg-info",
+                                        "Customer" => "bg-success",
+                                        _ => "bg-secondary"
+                                    };
+                                    var roleText = Model.UserInfo.Role switch
+                                    {
+                                        "Admin" => "Quản trị viên",
+                                        "Staff" => "Nhân viên",
+                                        "Customer" => "Khách hàng",
+                                        _ => Model.UserInfo.Role
+                                    };
+                                }
+                                <span class="badge @roleBadge fs-6 px-3 py-2">
+                                    <i class="bi bi-shield-fill-check me-1"></i>@roleText
+                                </span>
+                            </div>
+                            <div class="col-md-9">
+                                <h3 class="fw-bold mb-3">@(Model.UserInfo.FullName ?? "Chưa cập nhật")</h3>
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <i class="bi bi-envelope text-primary me-2"></i>
+                                            <strong>Email:</strong>
+                                            <span class="ms-2">@Model.UserInfo.Email</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <i class="bi bi-telephone text-success me-2"></i>
+                                            <strong>Số điện thoại:</strong>
+                                            <span class="ms-2">@(Model.UserInfo.PhoneNumber ?? "Chưa cập nhật")</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <i class="bi bi-geo-alt text-danger me-2"></i>
+                                            <strong>Địa chỉ:</strong>
+                                            <span class="ms-2">@(Model.UserInfo.Address ?? "Chưa cập nhật")</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <i class="bi bi-calendar-check text-info me-2"></i>
+                                            <strong>Ngày tạo:</strong>
+                                            <span class="ms-2">@Model.UserInfo.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-top">
+                                    @if (Model.UserInfo.Role != "Admin")
+                                    {
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.UserInfo.UserId" 
+                                              onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?')" 
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-trash me-2"></i>Xóa tài khoản
+                                            </button>
+                                        </form>
+                                    }
+                                    <a href="/Admin/Users" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking History -->
+                @if (Model.UserBookings.Any())
+                {
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-clock-history me-2"></i>
+                                Lịch sử thuê xe (@Model.UserBookings.Count đơn)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="px-4 py-3">Mã đơn</th>
+                                            <th class="py-3">Xe</th>
+                                            <th class="py-3">Ngày thuê</th>
+                                            <th class="py-3">Ngày trả</th>
+                                            <th class="py-3">Trạng thái</th>
+                                            <th class="text-end px-4 py-3">Tổng tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var booking in Model.UserBookings)
+                                        {
+                                            <tr>
+                                                <td class="px-4 fw-bold text-primary">#@booking.BookingId</td>
+                                                <td>
+                                                    <div class="fw-semibold">@booking.CarInfo</div>
+                                                    <small class="text-muted">@booking.BookingCode</small>
+                                                </td>
+                                                <td>
+                                                    <small>@booking.PickupDate.ToString("dd/MM/yyyy")</small>
+                                                </td>
+                                                <td>
+                                                    <small>@booking.ReturnDate.ToString("dd/MM/yyyy")</small>
+                                                </td>
+                                                <td>
+                                                    @{
+                                                        var statusBadge = booking.Status switch
+                                                        {
+                                                            "Pending" => "bg-warning text-dark",
+                                                            "Confirmed" => "bg-success",
+                                                            "Completed" => "bg-primary",
+                                                            "Cancelled" => "bg-danger",
+                                                            _ => "bg-secondary"
+                                                        };
+                                                        var statusText = booking.Status switch
+                                                        {
+                                                            "Pending" => "Chờ duyệt",
+                                                            "Confirmed" => "Đã duyệt",
+                                                            "Completed" => "Hoàn thành",
+                                                            "Cancelled" => "Đã hủy",
+                                                            _ => booking.Status
+                                                        };
+                                                    }
+                                                    <span class="badge @statusBadge">@statusText</span>
+                                                </td>
+                                                <td class="text-end px-4 fw-bold text-primary">
+                                                    @booking.TotalCost.ToString("N0") ₫
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-inbox fs-1 text-muted"></i>
+                            <p class="text-muted mt-3 mb-0">Người dùng chưa có đơn thuê nào</p>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 3rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .info-item {
+        padding: 0.75rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        font-size: 0.95rem;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+</style>

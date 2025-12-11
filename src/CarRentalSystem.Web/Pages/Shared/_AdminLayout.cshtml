@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Admin Panel</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">TỔNG QUAN</div>
+                    <a href="/Admin/Dashboard" class="nav-item @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Admin/Dashboard" ? "active" : "")">
+                        <i class="bi bi-grid-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/Admin/Analytics" class="nav-item">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Thống kê</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">QUẢN LÝ</div>
+                    <a href="/Cars" class="nav-item">
+                        <i class="bi bi-car-front-fill"></i>
+                        <span>Quản lý xe</span>
+                    </a>
+                    <a href="/Staff/Bookings" class="nav-item">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>Đơn thuê</span>
+                    </a>
+                    <a href="/Admin/Users" class="nav-item @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Admin/Users") == true ? "active" : "")">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Người dùng</span>
+                    </a>
+                    <a href="/Payments" class="nav-item">
+                        <i class="bi bi-credit-card-fill"></i>
+                        <span>Thanh toán</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">DỊCH VỤ</div>
+                    <a href="/Categories" class="nav-item">
+                        <i class="bi bi-tags-fill"></i>
+                        <span>Danh mục xe</span>
+                    </a>
+                    <a href="/Maintenance" class="nav-item">
+                        <i class="bi bi-tools"></i>
+                        <span>Bảo trì</span>
+                    </a>
+                    <a href="/Reviews" class="nav-item">
+                        <i class="bi bi-star-fill"></i>
+                        <span>Đánh giá</span>
+                    </a>
+                    <a href="/DiscountCodes" class="nav-item">
+                        <i class="bi bi-tag-fill"></i>
+                        <span>Mã giảm giá</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">HỆ THỐNG</div>
+                    <a href="/Admin/Settings" class="nav-item">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>Cài đặt</span>
+                    </a>
+                    <a href="/Admin/Reports" class="nav-item">
+                        <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                        <span>Báo cáo</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Quản trị viên</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="dashboard-content">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    /* Dashboard Layout */
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+        background: #F9FAFB;
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        width: 280px;
+        background: linear-gradient(180deg, #1F2937 0%, #111827 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+        overflow-y: auto;
+    }
+
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: white;
+    }
+
+    .sidebar-brand i {
+        font-size: 1.5rem;
+        color: #6366F1;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 1.5rem 0;
+        overflow-y: auto;
+    }
+
+    .nav-section {
+        margin-bottom: 2rem;
+    }
+
+    .nav-section-title {
+        padding: 0 1.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9CA3AF;
+        letter-spacing: 0.05em;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: #D1D5DB;
+        text-decoration: none;
+        transition: all 0.2s;
+        position: relative;
+        margin: 0.25rem 0.75rem;
+        border-radius: 8px;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .nav-item.active {
+        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .nav-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    .nav-item span {
+        flex: 1;
+        font-size: 0.95rem;
+    }
+
+    .sidebar-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .user-info {
+        flex: 1;
+    }
+
+    .user-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .user-role {
+        font-size: 0.75rem;
+        color: #9CA3AF;
+    }
+
+    /* Main Content */
+    .dashboard-content {
+        flex: 1;
+        margin-left: 280px;
+        padding: 2rem;
+        min-height: 100vh;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .dashboard-sidebar {
+            width: 0;
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+</style>

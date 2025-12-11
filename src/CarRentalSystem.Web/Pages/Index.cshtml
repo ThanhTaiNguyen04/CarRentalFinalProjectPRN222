@@ -1,0 +1,1405 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Banner Carousel -->
+<div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+    
+    <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active">
+            <div class="hero-banner-full" style="background-image: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1920&h=700&fit=crop');">
+                <div class="hero-overlay"></div>
+                <div class="container h-100">
+                    <div class="row align-items-center h-100">
+                        <div class="col-lg-8 position-relative">
+                            <h1 class="display-2 fw-bold mb-4 animate-fade-in-up" style="color: #ffffff; text-shadow: 3px 3px 12px rgba(0,0,0,0.8), 0 0 25px rgba(0,0,0,0.5);">
+                                Tìm Chuyến Đi Hoàn Hảo
+                            </h1>
+                            <p class="fs-4 mb-5 animate-fade-in-up" style="color: #ffffff; animation-delay: 0.2s; text-shadow: 2px 2px 8px rgba(0,0,0,0.8), 0 0 15px rgba(0,0,0,0.5);">
+                                Dịch vụ cho thuê xe cao cấp đơn giản và tiện lợi. Lựa chọn từ đội xe đa dạng được bảo dưỡng tốt và tự tin lên đường.
+                            </p>
+                            <div class="d-flex gap-3 animate-fade-in-up" style="animation-delay: 0.4s;">
+                                <a asp-page="/Cars/Index" class="btn btn-light btn-lg px-5 py-3">
+                                    <i class="bi bi-search me-2"></i> Tìm Xe
+                                </a>
+                                @{
+                                    var userId = HttpContext.Session.GetString("UserId");
+                                }
+                                @if (string.IsNullOrEmpty(userId))
+                                {
+                                    <a asp-page="/Auth/Register" class="btn btn-primary btn-lg px-5 py-3">
+                                        <i class="bi bi-person-plus me-2"></i> Bắt Đầu Ngay
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 2 -->
+        <div class="carousel-item">
+            <div class="hero-banner-full" style="background-image: url('https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=1920&h=700&fit=crop');">
+                <div class="hero-overlay"></div>
+                <div class="container h-100">
+                    <div class="row align-items-center h-100">
+                        <div class="col-lg-8 position-relative">
+                            <h1 class="display-2 fw-bold mb-4" style="color: #ffffff; text-shadow: 3px 3px 12px rgba(0,0,0,0.8), 0 0 25px rgba(0,0,0,0.5);">
+                                Ưu Đãi Cuối Tuần Đặc Biệt
+                            </h1>
+                            <p class="fs-4 mb-5" style="color: #ffffff; text-shadow: 2px 2px 8px rgba(0,0,0,0.8), 0 0 15px rgba(0,0,0,0.5);">
+                                Giảm giá lên đến 20% cho thuê xe cuối tuần. Đặt ngay và tiết kiệm cho chuyến đi tiếp theo!
+                            </p>
+                            <div class="d-flex gap-3">
+                                <a asp-page="/Cars/Index" class="btn btn-warning btn-lg px-5 py-3">
+                                    <i class="bi bi-tag-fill me-2"></i> Xem Ưu Đãi
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="carousel-item">
+            <div class="hero-banner-full" style="background-image: url('https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=1920&h=700&fit=crop');">
+                <div class="hero-overlay"></div>
+                <div class="container h-100">
+                    <div class="row align-items-center h-100">
+                        <div class="col-lg-8 position-relative">
+                            <h1 class="display-2 fw-bold mb-4" style="color: #ffffff; text-shadow: 3px 3px 12px rgba(0,0,0,0.8), 0 0 25px rgba(0,0,0,0.5);">
+                                Dòng Xe Sang Trọng
+                            </h1>
+                            <p class="fs-4 mb-5" style="color: #ffffff; text-shadow: 2px 2px 8px rgba(0,0,0,0.8), 0 0 15px rgba(0,0,0,0.5);">
+                                Trải nghiệm cảm giác lái xe tuyệt vời nhất với dòng xe sang trọng cao cấp. Đặt xe mơ ước ngay hôm nay!
+                            </p>
+                            <div class="d-flex gap-3">
+                                <a asp-page="/Cars/Index" asp-route-category="Luxury" class="btn btn-light btn-lg px-5 py-3">
+                                    <i class="bi bi-star-fill me-2"></i> Xem Xe Sang
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Trước</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Tiếp</span>
+    </button>
+</div>
+
+<!-- Service Tabs & Quick Search Box -->
+<div class="container" style="margin-top: -60px; margin-bottom: 80px; position: relative; z-index: 10;">
+    <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+        <!-- Service Tabs -->
+        <div class="service-tabs-container" style="background: #f8f9fa;">
+            <ul class="nav nav-pills justify-content-center p-3 m-0 gap-2" id="serviceTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link service-tab-btn active" id="self-drive-tab" data-bs-toggle="pill" data-bs-target="#self-drive" type="button" role="tab">
+                        <i class="bi bi-car-front-fill me-2"></i>
+                        <span>Xe tự lái</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link service-tab-btn" id="with-driver-tab" data-bs-toggle="pill" data-bs-target="#with-driver" type="button" role="tab">
+                        <i class="bi bi-person-check-fill me-2"></i>
+                        <span>Xe có tài xế</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link service-tab-btn" id="long-term-tab" data-bs-toggle="pill" data-bs-target="#long-term" type="button" role="tab">
+                        <i class="bi bi-calendar-range-fill me-2"></i>
+                        <span>Thuê xe dài hạn</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Tab Content -->
+        <div class="tab-content" id="serviceTabsContent">
+            <!-- Self Drive -->
+            <div class="tab-pane fade show active" id="self-drive" role="tabpanel">
+                <div class="card-body p-4">
+                    <form method="get" asp-page="/Cars/Index">
+                        <input type="hidden" name="serviceType" value="self-drive" />
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>Địa điểm
+                                </label>
+                                <select name="location" class="form-select form-select-lg">
+                                    <option value="">Chọn thành phố</option>
+                                    <option value="HoChiMinh">TP. Hồ Chí Minh</option>
+                                    <option value="Hanoi">Hà Nội</option>
+                                    <option value="DaNang">Đà Nẵng</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-check me-2 text-primary"></i>Nhận xe
+                                </label>
+                                <input type="datetime-local" name="pickupDate" class="form-control form-control-lg" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-x me-2 text-primary"></i>Trả xe
+                                </label>
+                                <input type="datetime-local" name="returnDate" class="form-control form-control-lg" value="@DateTime.Now.AddDays(3).ToString("yyyy-MM-ddTHH:mm")" />
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; font-weight: 600;">
+                                    <i class="bi bi-search me-2"></i> Tìm Xe
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- With Driver -->
+            <div class="tab-pane fade" id="with-driver" role="tabpanel">
+                <div class="card-body p-4">
+                    <form method="get" asp-page="/Cars/Index">
+                        <input type="hidden" name="serviceType" value="with-driver" />
+                        <input type="hidden" name="withDriver" value="true" />
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>Địa điểm nhận
+                                </label>
+                                <input type="text" name="pickupLocation" class="form-control form-control-lg" placeholder="Tôi muốn đón tại..." />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-check me-2 text-primary"></i>Thời gian thuê
+                                </label>
+                                <input type="datetime-local" name="pickupDate" class="form-control form-control-lg" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; font-weight: 600;">
+                                    <i class="bi bi-search me-2"></i> Tìm Xe
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="tripType" id="cityTrip" value="city" checked>
+                                <label class="form-check-label" for="cityTrip">
+                                    <i class="bi bi-buildings me-1"></i> Nội thành
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="tripType" id="interCity" value="intercity">
+                                <label class="form-check-label" for="interCity">
+                                    <i class="bi bi-signpost-2 me-1"></i> Liên tỉnh
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="tripType" id="oneWay" value="oneway">
+                                <label class="form-check-label" for="oneWay">
+                                    <i class="bi bi-arrow-right me-1"></i> Liên tỉnh (1 chiều)
+                                </label>
+                            </div>
+                            <small class="text-muted ms-2">
+                                <i class="bi bi-info-circle me-1"></i>Di chuyển nội thành hoặc lân cận, lộ trình tự do.
+                            </small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Long Term -->
+            <div class="tab-pane fade" id="long-term" role="tabpanel">
+                <div class="card-body p-4">
+                    <form method="get" asp-page="/Cars/Index">
+                        <input type="hidden" name="serviceType" value="long-term" />
+                        <input type="hidden" name="longTerm" value="true" />
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>Địa điểm áp dụng
+                                </label>
+                                <select name="location" class="form-select form-select-lg">
+                                    <option value="">Chọn thành phố</option>
+                                    <option value="HoChiMinh">TP. Hồ Chí Minh</option>
+                                    <option value="Hanoi">Hà Nội</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-range me-2 text-primary"></i>Bắt đầu từ
+                                </label>
+                                <input type="date" name="startDate" class="form-control form-control-lg" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-calendar2-check me-2 text-primary"></i>Thời hạn thuê
+                                </label>
+                                <select name="duration" class="form-select form-select-lg">
+                                    <option value="7">1 tuần</option>
+                                    <option value="30" selected>1 tháng</option>
+                                    <option value="90">3 tháng</option>
+                                    <option value="180">6 tháng</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; font-weight: 600;">
+                                    <i class="bi bi-search me-2"></i> Tìm Xe
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+{
+    <div class="container">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+}
+
+<!-- Promotion Section - Mioto Style -->
+<div class="container my-5 py-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Chương Trình Khuyến Mãi</h2>
+        <p class="lead text-muted">Nhận nhiều ưu đãi hấp dẫn từ CarRental</p>
+    </div>
+    
+    <div id="promotionCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+        <div class="carousel-indicators promotion-indicators">
+            <button type="button" data-bs-target="#promotionCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#promotionCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#promotionCarousel" data-bs-slide-to="2"></button>
+        </div>
+        
+        <div class="carousel-inner">
+            <!-- Promo 1 - Holiday Special -->
+            <div class="carousel-item active">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1513596846216-48ae70153834?w=800&h=600&fit=crop" alt="Holiday Promo" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(239, 68, 68, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-danger px-3 py-2 fs-6 fw-bold">HOT DEAL</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Noel Đang Đến, Tết Cận Kề</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Đặt xe sớm - Đón lễ thảnh thơi</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-warning text-dark px-3 py-2 fs-6">Giảm 15%</span>
+                                        <span style="color: white;">| Đặt sớm nhận ngay ưu đãi</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=600&fit=crop" alt="Journey Promo" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(16, 185, 129, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-success px-3 py-2 fs-6 fw-bold">MỚI</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Làm Chủ Hành Trình</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Tự do trong từng km</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge" style="background: rgba(255,255,255,0.3); backdrop-filter: blur(10px); padding: 8px 16px; font-size: 1.1rem;">
+                                            <i class="bi bi-percent me-1"></i>8% Giảm ngay tuần này
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop" alt="Time Promo" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(59, 130, 246, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-primary px-3 py-2 fs-6 fw-bold">48H</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Linh Hoạt Thời Gian</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Tiết kiệm chi phí</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="badge bg-warning text-dark px-3 py-2" style="font-size: 1.3rem; font-weight: 700;">
+                                            48H <span style="font-size: 0.9rem;">Nhận mã</span>
+                                        </div>
+                                        <div class="badge bg-white text-primary px-3 py-2" style="font-size: 1.3rem; font-weight: 700;">
+                                            10% OFF
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Promo 2 - Membership & Rewards -->
+            <div class="carousel-item">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop" alt="First Time" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(168, 85, 247, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-purple px-3 py-2 fs-6 fw-bold">WELCOME</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Khách Hàng Mới</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Ưu đãi chào mừng đặc biệt</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-warning text-dark px-4 py-2 fs-5 fw-bold">20% OFF</span>
+                                        <span>Chuyến đầu tiên</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=800&h=600&fit=crop" alt="Weekend" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(245, 158, 11, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-warning px-3 py-2 fs-6 fw-bold">WEEKEND</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Cuối Tuần Vui Vẻ</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Thuê xe thứ 6-7-CN</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-white text-warning px-3 py-2 fs-6">WEEKEND25</span>
+                                        <span>| Giảm 25%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1552581234-26160f608093?w=800&h=600&fit=crop" alt="Loyalty" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(236, 72, 153, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-danger px-3 py-2 fs-6 fw-bold">VIP</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Khách Hàng Thân Thiết</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Tích điểm - Đổi quà</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-gift-fill fs-4"></i>
+                                        <span class="fs-5">Ưu đãi độc quyền</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Promo 3 - Long Term & Special Events -->
+            <div class="carousel-item">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=600&fit=crop" alt="Business" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(51, 65, 85, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-warning text-dark px-3 py-2 fs-6 fw-bold">BUSINESS</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Thuê Xe Doanh Nghiệp</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Giải pháp toàn diện</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-warning text-dark px-3 py-2 fs-6">Liên hệ ngay</span>
+                                        <i class="bi bi-telephone-fill"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&h=600&fit=crop" alt="Long Term" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(20, 184, 166, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-info px-3 py-2 fs-6 fw-bold">30+ NGÀY</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Thuê Dài Hạn</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Tiết kiệm hơn mỗi ngày</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-white text-info px-4 py-2 fs-5 fw-bold">Giảm 30%</span>
+                                        <span>từ 1 tháng</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="promo-card rounded-4 overflow-hidden shadow-lg position-relative" style="height: 350px; cursor: pointer;">
+                            <img src="https://images.unsplash.com/photo-1464207687429-7505649dae38?w=800&h=600&fit=crop" alt="Refer" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(234, 88, 12, 0.7) 100%);">
+                                <div class="position-absolute top-0 start-0 p-4">
+                                    <span class="badge bg-white text-orange px-3 py-2 fs-6 fw-bold">GIỚI THIỆU</span>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 p-4 text-white">
+                                    <h3 class="fw-bold mb-3" style="font-size: 1.8rem;">Giới Thiệu Bạn Bè</h3>
+                                    <p class="mb-3 fs-5" style="color: white;">Nhận thưởng cả hai bên</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-gift-fill fs-3"></i>
+                                        <span class="fs-5 fw-bold">200.000đ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="carousel-control-prev promo-control" type="button" data-bs-target="#promotionCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next promo-control" type="button" data-bs-target="#promotionCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</div>
+
+
+
+<!-- Featured Locations Section -->
+<div class="container my-5 py-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Địa Điểm Nổi Bật</h2>
+        <p class="text-muted" style="font-size: 1.1rem;">Khám phá các thành phố lớn với dịch vụ cho thuê xe hàng đầu</p>
+    </div>
+    
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <a asp-page="/Cars/Index" asp-route-location="HoChiMinh" class="text-decoration-none">
+                <div class="featured-location-card position-relative overflow-hidden shadow" style="height: 380px; cursor: pointer; border-radius: 30px;">
+                    <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=600&h=800&fit=crop" alt="TP. Hồ Chí Minh" class="w-100 h-100" style="object-fit: cover;">
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);"></div>
+                    <div class="position-absolute bottom-0 start-0 p-4 text-white w-100" style="z-index: 2;">
+                        <h4 class="fw-bold mb-1" style="font-size: 1.4rem; color: white;">TP. Hồ Chí Minh</h4>
+                        <p class="mb-0" style="font-size: 1rem; color: white;">5000+ xe</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <a asp-page="/Cars/Index" asp-route-location="Hanoi" class="text-decoration-none">
+                <div class="featured-location-card position-relative overflow-hidden shadow" style="height: 380px; cursor: pointer; border-radius: 30px;">
+                    <img src="https://xesaoviet.com.vn/wp-content/uploads/2025/08/a.jpg" alt="Hà Nội" class="w-100 h-100" style="object-fit: cover;">
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);"></div>
+                    <div class="position-absolute bottom-0 start-0 p-4 text-white w-100" style="z-index: 2;">
+                        <h4 class="fw-bold mb-1" style="font-size: 1.4rem; color: white;">Hà Nội</h4>
+                        <p class="mb-0" style="font-size: 1rem; color: white;">2500+ xe</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <a asp-page="/Cars/Index" asp-route-location="DaNang" class="text-decoration-none">
+                <div class="featured-location-card position-relative overflow-hidden shadow" style="height: 380px; cursor: pointer; border-radius: 30px;">
+                    <img src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=600&h=800&fit=crop" alt="Đà Nẵng" class="w-100 h-100" style="object-fit: cover;">
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);"></div>
+                    <div class="position-absolute bottom-0 start-0 p-4 text-white w-100" style="z-index: 2;">
+                        <h4 class="fw-bold mb-1" style="font-size: 1.4rem; color: white;">Đà Nẵng</h4>
+                        <p class="mb-0" style="font-size: 1rem; color: white;">500+ xe</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <a asp-page="/Cars/Index" asp-route-location="BinhDuong" class="text-decoration-none">
+                <div class="featured-location-card position-relative overflow-hidden shadow" style="height: 380px; cursor: pointer; border-radius: 30px;">
+                    <img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&h=800&fit=crop" alt="Bình Dương" class="w-100 h-100" style="object-fit: cover;">
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);"></div>
+                    <div class="position-absolute bottom-0 start-0 p-4 text-white w-100" style="z-index: 2;">
+                        <h4 class="fw-bold mb-1" style="font-size: 1.4rem; color: white;">Bình Dương</h4>
+                        <p class="mb-0" style="font-size: 1rem; color: white;">500+ xe</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Benefits Section -->
+<div class="container my-5 py-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Ưu Điểm Của CarRental</h2>
+        <p class="lead text-muted">Những tính năng giúp bạn dễ dàng hơn khi thuê xe trên CarRental</p>
+    </div>
+    
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://thanhtogroup.com/wp-content/uploads/2024/09/insurance.svg" alt="Lái xe an toàn" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">Lái xe an toàn cùng CarRental</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Chuyến đi trên được bảo vệ với Gói bảo hiểm thuê xe tự lái và Đối tác Bảo hiểm (VNI). 
+                    Khách thuê sẽ chỉ bồi thường tối đa 2,000,000đ trong trường hợp có sự cố ngoài ý muốn.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://www.worldrent1.com/wp-content/uploads/2022/07/lungo.png" alt="An tâm đặt xe" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">An tâm đặt xe</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Không tính phí huỷ chuyến trong vòng 1h sau khi đặt cọc. Hoàn tiền cọc và bồi thường 100% nếu chủ xe huỷ chuyến trong vòng 7 ngày trước chuyển đi.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://chinese.hpu2.edu.vn/public/fileupload/source/doc.png" alt="Thủ tục đơn giản" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">Thủ tục đơn giản</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Chỉ cần có CCCD gắn chip (Hoặc Passport) & Giấy phép lái xe là bạn đã đủ điều kiện thuê xe trên CarRental.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://www.ready.gov/sites/default/files/2021-04/text%20message.png" alt="Thanh toán dễ dàng" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">Thanh toán dễ dàng</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Đa dạng hình thức thanh toán: ATM, thẻ Visa & Ví điện tử (Momo, VnPay, ZaloPay).
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://shipre.io.vn/uploads/562/feature_page/24/11/1731986277thumbnail.webp" alt="Giao xe tận nơi" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">Giao xe tận nơi</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Bạn có thể lựa chọn giao xe tận nhà/sân bay... Phí tiết kiệm chỉ từ 15k/km.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="benefit-card text-center p-4 h-100 d-flex flex-column align-items-center">
+                <div class="benefit-icon-wrapper mb-4 d-flex align-items-center justify-content-center" style="width: 260px; height: 260px; background: #f8f9fa; border-radius: 20%; padding: 25px;">
+                    <img src="https://thuexetulaidanang.com.vn/data/images/thue_xe_tu_lai_gia_re_hanoi_4035317e.svg" alt="Dòng xe đa dạng" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20%;">
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.3rem; min-height: 60px; display: flex; align-items: center;">Dòng xe đa dạng</h4>
+                <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">
+                    Hơn 100 dòng xe cho bạn tuỳ ý lựa chọn: Mini, Sedan, CUV, SUV, MPV, Bán tải.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dịch Vụ Của CarRental -->
+<div class="container my-5 py-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Dịch Vụ Của CarRental</h2>
+        <p class="lead text-muted">Trải nghiệm dịch vụ thuê xe tuyệt vời</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="service-card position-relative overflow-hidden rounded-4 shadow-lg" style="height: 450px; cursor: pointer; transition: all 0.4s ease;">
+                <img src="https://www.elcom.com.vn/storage/uploads/images/QsyHfC35j9LYeDWsgMmgy6Qx7bCkb4a0wOXclwYk.jpg" 
+                     alt="Xe tự lái" 
+                     style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)); z-index: 1;"></div>
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-end justify-content-center text-white p-5" style="z-index: 2;">
+                    <div class="text-center" style="max-width: 500px; width: 100%;">
+                        <h3 class="fw-bold mb-4 text-white" style="font-size: 2.3rem; line-height: 1.3; text-shadow: 3px 3px 8px rgba(0,0,0,0.8), 0 0 30px rgba(0,0,0,0.6);">Xe đã sẵn sàng.<br>Bắt đầu hành trình ngay!</h3>
+                        <p class="fs-5 mb-4 text-white" style="line-height: 1.6; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Tự tay cầm lái chiếc xe bạn yêu thích<br>cho hành trình thêm hứng khởi.</p>
+                        <a asp-page="/Cars/Index" class="btn btn-lg py-3 rounded-pill service-btn" style="background: #5fcf86; color: white; border: none; font-weight: 600; font-size: 1.05rem; width: 260px; display: inline-block;">
+                            Thuê xe tự lái
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="service-card position-relative overflow-hidden rounded-4 shadow-lg" style="height: 450px; cursor: pointer; transition: all 0.4s ease;">
+                <img src="https://ezbook.vn/assets/images/ckfinder/images/Cho%20thue%20xe%20thang%20co%20tai%20xe.jpg" 
+                     alt="Xe có tài xế" 
+                     style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)); z-index: 1;"></div>
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-end justify-content-center text-white p-5" style="z-index: 2;">
+                    <div class="text-center d-flex flex-column" style="max-width: 500px; width: 100%;">
+                        <h3 class="fw-bold mb-4 text-white" style="font-size: 2.3rem; line-height: 1.3; text-shadow: 3px 3px 8px rgba(0,0,0,0.8), 0 0 30px rgba(0,0,0,0.6);">Tài xế của bạn đã đến!</h3>
+                        <p class="fs-5 mb-4 text-white" style="line-height: 1.6; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Chuyến đi thêm thú vị<br>cùng các tác tài 5★ trên CarRental.</p>
+                        <a asp-page="/Cars/Index" asp-route-withDriver="true" class="btn btn-lg py-3 rounded-pill service-btn" style="background: #5fcf86; color: white; border: none; font-weight: 600; font-size: 1.05rem; width: 260px; display: inline-block; margin: 0 auto;">
+                            Thuê xe có tài xế
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Tại Sao Chọn Chúng Tôi</h2>
+        <p class="lead text-muted">Trải nghiệm sự khác biệt với dịch vụ cho thuê xe cao cấp của chúng tôi</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 shadow-sm text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);">
+                <div class="feature-icon-wrapper mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle position-relative" 
+                         style="width: 100px; height: 100px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);">
+                        <i class="bi bi-lightning-charge-fill text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.5rem; color: #1e40af;">Đặt Xe Nhanh Chóng</h4>
+                <p class="text-muted mb-0" style="line-height: 1.8; font-size: 1.05rem;">
+                    Đặt xe của bạn chỉ trong vài phút với quy trình đơn giản. 
+                    Chọn ngày, áp dụng mã giảm giá và xác nhận ngay lập tức.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 shadow-sm text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);">
+                <div class="feature-icon-wrapper mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle position-relative" 
+                         style="width: 100px; height: 100px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);">
+                        <i class="bi bi-shield-check text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.5rem; color: #065f46;">Xe Được Kiểm Tra</h4>
+                <p class="text-muted mb-0" style="line-height: 1.8; font-size: 1.05rem;">
+                    Tất cả các phương tiện được bảo dưỡng và kiểm tra định kỳ 
+                    để đảm bảo an toàn và thoải mái cho bạn trên mọi hành trình.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 shadow-sm text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);">
+                <div class="feature-icon-wrapper mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle position-relative" 
+                         style="width: 100px; height: 100px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);">
+                        <i class="bi bi-cash-stack text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <h4 class="fw-bold mb-3" style="font-size: 1.5rem; color: #92400e;">Giá Tốt Nhất</h4>
+                <p class="text-muted mb-0" style="line-height: 1.8; font-size: 1.05rem;">
+                    Giá thuê theo ngày cạnh tranh với mã giảm giá linh hoạt 
+                    và giá cả minh bạch. Không có phí ẩn.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hướng Dẫn Thuê Xe Section -->
+<div class="container my-5 py-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">Hướng Dẫn Thuê Xe</h2>
+        <p class="text-muted" style="font-size: 1.1rem;">Chỉ với 4 bước đơn giản để trải nghiệm thuê xe CarRental một cách nhanh chóng</p>
+    </div>
+    
+    <div class="row g-4 justify-content-center mb-5">
+        <div class="col-lg-3 col-md-6 text-center">
+            <div class="guide-step p-4">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 120px; height: 120px; background: linear-gradient(135deg, #5fcf86 0%, #4db872 100%); box-shadow: 0 10px 30px rgba(95, 207, 134, 0.3);">
+                        <i class="bi bi-phone-fill text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start text-start">
+                    <span class="badge rounded-pill me-3" style="background: #5fcf86; font-size: 1rem; padding: 8px 12px; min-width: 40px;">01</span>
+                    <div>
+                        <h5 class="fw-bold mb-2">Đặt xe trên app/web CarRental</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 text-center">
+            <div class="guide-step p-4">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 120px; height: 120px; background: linear-gradient(135deg, #5fcf86 0%, #4db872 100%); box-shadow: 0 10px 30px rgba(95, 207, 134, 0.3);">
+                        <i class="bi bi-key-fill text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start text-start">
+                    <span class="badge rounded-pill me-3" style="background: #5fcf86; font-size: 1rem; padding: 8px 12px; min-width: 40px;">02</span>
+                    <div>
+                        <h5 class="fw-bold mb-2">Nhận xe</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 text-center">
+            <div class="guide-step p-4">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 120px; height: 120px; background: linear-gradient(135deg, #5fcf86 0%, #4db872 100%); box-shadow: 0 10px 30px rgba(95, 207, 134, 0.3);">
+                        <i class="bi bi-geo-alt-fill text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start text-start">
+                    <span class="badge rounded-pill me-3" style="background: #5fcf86; font-size: 1rem; padding: 8px 12px; min-width: 40px;">03</span>
+                    <div>
+                        <h5 class="fw-bold mb-2">Bắt đầu hành trình</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 text-center">
+            <div class="guide-step p-4">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 120px; height: 120px; background: linear-gradient(135deg, #5fcf86 0%, #4db872 100%); box-shadow: 0 10px 30px rgba(95, 207, 134, 0.3);">
+                        <i class="bi bi-star-fill text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start text-start">
+                    <span class="badge rounded-pill me-3" style="background: #5fcf86; font-size: 1rem; padding: 8px 12px; min-width: 40px;">04</span>
+                    <div>
+                        <h5 class="fw-bold mb-2">Trả xe & kết thúc chuyến đi</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bạn muốn biết thêm Section -->
+<div class="container my-5 py-5">
+    <div class="row g-4 align-items-center" style="background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); border-radius: 30px; padding: 60px 40px;">
+        <div class="col-lg-6">
+            <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800&h=600&fit=crop" 
+                 alt="Bạn muốn biết thêm" 
+                 class="img-fluid rounded-4 shadow-lg" 
+                 style="width: 100%; height: auto; object-fit: cover;">
+        </div>
+        <div class="col-lg-6 text-center text-lg-start">
+            <div class="mb-4">
+                <h3 class="fw-bold" style="color: #5fcf86; font-size: 2rem;">
+                    <i class="bi bi-car-front-fill me-2"></i>CarRental
+                </h3>
+            </div>
+            <h2 class="display-5 fw-bold mb-4">Bạn muốn biết thêm về CarRental?</h2>
+            <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.8;">
+                CarRental kết nối hàng ngàn chủ xe ô tô ở các thành phố lớn trên cả nước: TP. Hồ Chí Minh, Hà Nội & các tỉnh thành khác. 
+                CarRental hướng đến việc xây dựng cộng đồng người dùng ô tô văn minh & uy tín tại Việt Nam.
+            </p>
+            <a href="#" class="btn btn-lg px-5 py-3 rounded-pill" style="background: #5fcf86; color: white; border: none; font-weight: 600; box-shadow: 0 4px 15px rgba(95, 207, 134, 0.3);">
+                Tìm hiểu thêm
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .guide-step {
+        transition: all 0.3s ease;
+    }
+    
+    .guide-step:hover {
+        transform: translateY(-10px);
+    }
+</style>
+
+<!-- CTA Section -->
+<div class="container my-5 py-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <div class="position-relative">
+                <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&h=600&fit=crop" 
+                     alt="Luxury Car" 
+                     class="img-fluid rounded-5 shadow-lg"
+                     style="border: 8px solid #ffffff;">
+                <div class="position-absolute top-0 start-0 m-4 px-4 py-3 rounded-pill" 
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);">
+                    <span class="text-white fw-bold fs-5">
+                        <i class="bi bi-check-circle-fill me-2"></i>Chất Lượng Cao Cấp
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ps-lg-5">
+                <span class="badge rounded-pill px-4 py-2 mb-3" 
+                      style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 1rem; font-weight: 600;">
+                    BẮT ĐẦU NGAY HÔM NAY
+                </span>
+                <h2 class="display-4 fw-bold mb-4" style="line-height: 1.2;">
+                    Sẵn Sàng Bắt Đầu Hành Trình?
+                </h2>
+                <p class="lead text-muted mb-4" style="line-height: 1.8; font-size: 1.2rem;">
+                    Tham gia cùng hàng nghìn khách hàng hài lòng tin tưởng dịch vụ cho thuê xe của chúng tôi. 
+                    Trải nghiệm dịch vụ cao cấp, giá cả cạnh tranh và quy trình đặt xe dễ dàng.
+                </p>
+                
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-circle" 
+                                 style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="bi bi-check2 text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold">Xác Nhận Ngay Lập Tức</h5>
+                            <p class="mb-0 text-muted">Đặt xe và nhận xác nhận ngay</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-circle" 
+                                 style="width: 50px; height: 50px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                                <i class="bi bi-check2 text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold">Hủy Đặt Xe Linh Hoạt</h5>
+                            <p class="mb-0 text-muted">Miễn phí hủy trong vòng 24 giờ</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-circle" 
+                                 style="width: 50px; height: 50px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                                <i class="bi bi-check2 text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold">Đảm Bảo Giá Tốt Nhất</h5>
+                            <p class="mb-0 text-muted">Giá cạnh tranh với ưu đãi đặc biệt</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <a asp-page="/Cars/Index" class="btn btn-lg px-5 py-3 rounded-pill shadow" 
+                       style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; font-weight: 600;">
+                        <i class="bi bi-car-front-fill me-2"></i> Xem Xe Có Sẵn
+                    </a>
+                    @if (string.IsNullOrEmpty(userId))
+                    {
+                        <a asp-page="/Auth/Register" class="btn btn-outline-primary btn-lg px-5 py-3 rounded-pill" 
+                           style="border-width: 2px; font-weight: 600;">
+                            <i class="bi bi-person-plus me-2"></i> Đăng Ký Miễn Phí
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hero Banner Full Picture Styles */
+    .hero-banner-full {
+        position: relative;
+        height: 700px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.75) 100%);
+        z-index: 1;
+    }
+    
+    .hero-banner-full .container {
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .hero-banner-full {
+            height: 500px;
+        }
+        
+        .hero-banner-full h1 {
+            font-size: 2.5rem !important;
+        }
+        
+        .hero-banner-full p {
+            font-size: 1.1rem !important;
+        }
+    }
+    
+    /* Float Animation for Images */
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px) scale(1);
+        }
+        50% {
+            transform: translateY(-20px) scale(1.02);
+        }
+    }
+    
+    /* Carousel Fade Effect */
+    .carousel-fade .carousel-item {
+        opacity: 0;
+        transition-duration: 0.8s;
+        transition-property: opacity;
+    }
+    
+    .carousel-fade .carousel-item.active {
+        opacity: 1;
+    }
+    
+    .carousel-fade .carousel-item-next.carousel-item-start,
+    .carousel-fade .carousel-item-prev.carousel-item-end {
+        opacity: 1;
+    }
+    
+    .carousel-fade .carousel-item-next,
+    .carousel-fade .carousel-item-prev,
+    .carousel-fade .carousel-item.active.carousel-item-start,
+    .carousel-fade .carousel-item.active.carousel-item-end {
+        opacity: 0;
+    }
+    
+    /* Custom Carousel Controls */
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 60px;
+        height: 60px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    #heroCarousel:hover .carousel-control-prev,
+    #heroCarousel:hover .carousel-control-next {
+        opacity: 1;
+    }
+    
+    .carousel-control-prev {
+        left: 20px;
+    }
+    
+    .carousel-control-next {
+        right: 20px;
+    }
+    
+    .carousel-control-prev:hover,
+    .carousel-control-next:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Carousel Indicators */
+    .carousel-indicators {
+        margin-bottom: 2rem;
+    }
+    
+    .carousel-indicators [data-bs-target] {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid white;
+        background-color: transparent;
+        opacity: 0.5;
+        transition: all 0.3s ease;
+    }
+    
+    .carousel-indicators [data-bs-target].active {
+        width: 40px;
+        border-radius: 6px;
+        opacity: 1;
+        background-color: white;
+    }
+    
+    /* Fade In Up Animation */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+    
+    /* Feature Cards Hover Effect */
+    .feature-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .feature-card:hover .feature-icon-wrapper > div {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    .feature-icon-wrapper > div {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Stats Cards Hover Effect */
+    .stats-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        background: rgba(255, 255, 255, 0.25) !important;
+    }
+    
+    .stats-card:hover .stats-icon i {
+        transform: scale(1.2);
+    }
+    
+    .stats-icon i {
+        transition: transform 0.3s ease;
+    }
+    
+    /* Service Cards Animations */
+    .service-card {
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        cursor: pointer;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.3) !important;
+    }
+    
+    /* Service Button Hover Effect */
+    .service-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .service-btn:hover {
+        background: #4db872 !important;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(95, 207, 134, 0.4);
+    }
+    
+    .service-btn:active {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(95, 207, 134, 0.3);
+    }
+    
+    .service-btn:active {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(95, 207, 134, 0.3);
+    }
+    
+    /* Location Cards */
+    .location-card {
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        cursor: pointer;
+    }
+    
+    .location-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3) !important;
+    }
+    
+    /* Promo Banner Animations */
+    .promo-banner {
+        position: relative;
+    }
+    
+    .promo-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        opacity: 0.3;
+        pointer-events: none;
+    }
+    
+    /* How It Works Section */
+    .how-it-works-step:hover .rounded-circle {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Service Tabs Styles - Mioto Inspired */
+    .service-tabs-container {
+        border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .service-tab-btn {
+        background: transparent;
+        color: #6b7280;
+        border: none;
+        padding: 15px 30px;
+        font-weight: 600;
+        font-size: 1.05rem;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .service-tab-btn:hover {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+    }
+    
+    .service-tab-btn.active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .service-tab-btn i {
+        font-size: 1.2rem;
+    }
+    
+    /* Tab Content Animation */
+    .tab-pane {
+        animation: fadeIn 0.4s ease-in-out;
+    }
+    
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Form Controls Enhancement */
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+    }
+    
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .service-tab-btn {
+            padding: 12px 20px;
+            font-size: 0.95rem;
+        }
+        
+        .service-tab-btn span {
+            display: none;
+        }
+        
+        .service-tab-btn i {
+            font-size: 1.4rem;
+            margin: 0;
+        }
+    }
+    
+    /* Promotion Cards Styles */
+    .promo-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .promo-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3) !important;
+    }
+    
+    .promo-card img {
+        transition: transform 0.6s ease;
+    }
+    
+    .promo-card:hover img {
+        transform: scale(1.1);
+    }
+    
+    .promotion-indicators {
+        bottom: -40px;
+    }
+    
+    .promotion-indicators [data-bs-target] {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        background-color: transparent;
+        opacity: 0.5;
+        margin: 0 5px;
+    }
+    
+    .promotion-indicators [data-bs-target].active {
+        width: 35px;
+        border-radius: 6px;
+        opacity: 1;
+        background-color: #ffffff;
+    }
+    
+    .promo-control {
+        width: 50px;
+        height: 50px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    #promotionCarousel:hover .promo-control {
+        opacity: 1;
+    }
+    
+    .promo-control:hover {
+        background: rgba(0, 0, 0, 0.7);
+    }
+    
+    @@media (max-width: 768px) {
+        .promo-card {
+            height: 300px !important;
+        }
+    }
+    
+    /* Featured Location Cards */
+    .featured-location-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .featured-location-card:hover {
+        transform: translateY(-15px) scale(1.03);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3) !important;
+    }
+    
+    .featured-location-card img {
+        transition: transform 0.6s ease;
+    }
+    
+    .featured-location-card:hover img {
+        transform: scale(1.15);
+    }
+    
+    /* Airport Cards */
+    .airport-card {
+        transition: all 0.3s ease;
+    }
+    
+    .airport-card:hover {
+        transform: translateY(-10px);
+    }
+    
+    .airport-card .shadow-lg {
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .airport-card:hover .shadow-lg {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .airport-image-wrapper {
+        transition: transform 0.4s ease;
+    }
+    
+    .airport-card:hover .airport-image-wrapper {
+        transform: scale(1.1);
+    }
+    
+    /* Hide scrollbar for airport carousel */
+    .airport-carousel-wrapper .overflow-auto::-webkit-scrollbar {
+        height: 8px;
+    }
+    
+    .airport-carousel-wrapper .overflow-auto::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .airport-carousel-wrapper .overflow-auto::-webkit-scrollbar-thumb {
+        background: #10b981;
+        border-radius: 10px;
+    }
+    
+    .airport-carousel-wrapper .overflow-auto::-webkit-scrollbar-thumb:hover {
+        background: #059669;
+    }
+</style>

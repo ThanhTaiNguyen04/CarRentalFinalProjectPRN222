@@ -1,0 +1,280 @@
+@page
+@model CarRentalSystem.Web.Pages.Staff.BookingsModel
+@{
+    ViewData["Title"] = "Quản lý đơn thuê xe";
+}
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-clipboard-check me-2"></i>Quản lý đơn thuê xe
+            </h2>
+            <p class="text-muted">Duyệt và quản lý các yêu cầu thuê xe từ khách hàng</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning mb-0">@Model.PendingCount</h3>
+                    <small class="text-muted">Chờ xác nhận</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success mb-0">@Model.ConfirmedCount</h3>
+                    <small class="text-muted">Đã xác nhận</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary mb-0">@Model.CompletedCount</h3>
+                    <small class="text-muted">Hoàn thành</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <h3 class="text-danger mb-0">@Model.CancelledCount</h3>
+                    <small class="text-muted">Đã hủy</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-4" id="bookingTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.Status == null ? "active" : "")" 
+                    onclick="location.href='/Staff/Bookings'">
+                Tất cả (@Model.AllBookings.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.Status == "Pending" ? "active" : "")" 
+                    onclick="location.href='/Staff/Bookings?status=Pending'">
+                <span class="badge bg-warning text-dark">Chờ xác nhận (@Model.PendingCount)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.Status == "Confirmed" ? "active" : "")" 
+                    onclick="location.href='/Staff/Bookings?status=Confirmed'">
+                <span class="badge bg-success">Đã xác nhận (@Model.ConfirmedCount)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.Status == "Completed" ? "active" : "")" 
+                    onclick="location.href='/Staff/Bookings?status=Completed'">
+                <span class="badge bg-primary">Hoàn thành (@Model.CompletedCount)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.Status == "Cancelled" ? "active" : "")" 
+                    onclick="location.href='/Staff/Bookings?status=Cancelled'">
+                <span class="badge bg-danger">Đã hủy (@Model.CancelledCount)</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Bookings List -->
+    @if (!Model.FilteredBookings.Any())
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+            <h5>Không có đơn thuê xe nào</h5>
+            <p class="text-muted mb-0">@(Model.Status != null ? $"Không có đơn thuê xe {Model.Status}" : "Chưa có đơn thuê xe nào trong hệ thống")</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var booking in Model.FilteredBookings)
+            {
+                <div class="col-12 mb-3">
+                    <div class="card shadow-sm hover-card">
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Left Side: Booking Info -->
+                                <div class="col-md-8">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="mb-1">
+                                                <i class="bi bi-hash text-muted"></i>@booking.BookingId
+                                            </h5>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock"></i> Tạo lúc: @booking.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        @{
+                                            var statusClass = booking.Status switch
+                                            {
+                                                "Pending" => "bg-warning text-dark",
+                                                "Confirmed" => "bg-success",
+                                                "Completed" => "bg-primary",
+                                                "Cancelled" => "bg-danger",
+                                                _ => "bg-secondary"
+                                            };
+                                            var statusText = booking.Status switch
+                                            {
+                                                "Pending" => "Chờ xác nhận",
+                                                "Confirmed" => "Đã xác nhận",
+                                                "Completed" => "Hoàn thành",
+                                                "Cancelled" => "Đã hủy",
+                                                _ => booking.Status
+                                            };
+                                        }
+                                        <span class="badge @statusClass fs-6">@statusText</span>
+                                    </div>
+
+                                    <!-- Customer Info -->
+                                    <div class="border-start border-primary border-3 bg-light p-3 rounded mb-3">
+                                        <h6 class="text-primary mb-2">
+                                            <i class="bi bi-person-circle"></i> Thông tin khách hàng
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Họ tên:</small>
+                                                <strong>@booking.CustomerName</strong>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Số điện thoại:</small>
+                                                <strong>@booking.CustomerPhone</strong>
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <small class="text-muted d-block">Email:</small>
+                                                <strong>@booking.CustomerEmail</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Car Info -->
+                                    <div class="mb-3">
+                                        <h6 class="text-secondary mb-2">
+                                            <i class="bi bi-car-front"></i> @booking.CarName
+                                        </h6>
+                                        <div class="row text-muted small">
+                                            <div class="col-md-6">
+                                                <i class="bi bi-calendar-check text-success"></i>
+                                                Nhận: @booking.PickupDate.ToString("dd/MM/yyyy")
+                                                @if (!string.IsNullOrEmpty(booking.PickupLocation))
+                                                {
+                                                    <br><i class="bi bi-geo-alt"></i> @booking.PickupLocation
+                                                }
+                                            </div>
+                                            <div class="col-md-6">
+                                                <i class="bi bi-calendar-x text-danger"></i>
+                                                Trả: @booking.ReturnDate.ToString("dd/MM/yyyy")
+                                                @if (!string.IsNullOrEmpty(booking.ReturnLocation))
+                                                {
+                                                    <br><i class="bi bi-geo-alt"></i> @booking.ReturnLocation
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Additional Info -->
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-calendar3"></i> @booking.RentalDays ngày
+                                        </span>
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-credit-card"></i> @booking.PaymentMethod
+                                        </span>
+                                        @{
+                                            var paymentBadge = booking.PaymentStatus switch
+                                            {
+                                                "Paid" => "bg-success",
+                                                "Pending" => "bg-warning text-dark",
+                                                _ => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @paymentBadge">
+                                            <i class="bi bi-cash"></i> @(booking.PaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán")
+                                        </span>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(booking.SpecialRequests))
+                                    {
+                                        <div class="alert alert-info mt-3 mb-0 py-2">
+                                            <small><i class="bi bi-info-circle"></i> <strong>Yêu cầu đặc biệt:</strong> @booking.SpecialRequests</small>
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Right Side: Price & Actions -->
+                                <div class="col-md-4 border-start">
+                                    <div class="text-center mb-3">
+                                        <small class="text-muted d-block">Tổng tiền</small>
+                                        <h3 class="text-primary mb-0">@booking.TotalAmount.ToString("N0") ₫</h3>
+                                        <small class="text-muted">(@booking.DailyRate.ToString("N0") ₫/ngày)</small>
+                                        @if (booking.DiscountAmount > 0)
+                                        {
+                                            <div class="text-success small mt-1">
+                                                <i class="bi bi-tag"></i> Giảm @booking.DiscountAmount.ToString("N0") ₫
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <a href="/Staff/BookingDetails?id=@booking.BookingId" class="btn btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Xem chi tiết
+                                        </a>
+
+                                        @if (booking.Status == "Pending")
+                                        {
+                                            <form method="post" asp-page-handler="Approve" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                                <button type="submit" class="btn btn-success w-100" 
+                                                        onclick="return confirm('Xác nhận duyệt đơn thuê xe này?')">
+                                                    <i class="bi bi-check-circle"></i> Duyệt đơn
+                                                </button>
+                                            </form>
+                                            <form method="post" asp-page-handler="Reject" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                                <button type="submit" class="btn btn-danger w-100" 
+                                                        onclick="return confirm('Xác nhận từ chối đơn thuê xe này?')">
+                                                    <i class="bi bi-x-circle"></i> Từ chối
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (booking.Status == "Confirmed")
+                                        {
+                                            <form method="post" asp-page-handler="Complete" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                                <button type="submit" class="btn btn-primary w-100" 
+                                                        onclick="return confirm('Xác nhận hoàn thành chuyến thuê xe này?')">
+                                                    <i class="bi bi-check-all"></i> Hoàn thành
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hover-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    .nav-tabs .nav-link {
+        cursor: pointer;
+    }
+</style>

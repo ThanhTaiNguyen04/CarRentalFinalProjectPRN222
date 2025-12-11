@@ -1,0 +1,98 @@
+@page
+@model CarRentalSystem.Web.Pages.DebugCarsModel
+@{
+    ViewData["Title"] = "Debug Cars";
+}
+
+<div class="container py-4">
+    <h2>Debug: All Cars in Database</h2>
+    
+    <div class="alert alert-info">
+        <strong>Total Cars:</strong> @Model.AllCars.Count<br/>
+        <strong>Pending:</strong> @Model.AllCars.Count(c => c.Status == "Pending")<br/>
+        <strong>Available:</strong> @Model.AllCars.Count(c => c.Status == "Available")<br/>
+        <strong>Other:</strong> @Model.AllCars.Count(c => c.Status != "Pending" && c.Status != "Available")
+    </div>
+
+    @if (Model.AllCars.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>CarId</th>
+                    <th>Biển số</th>
+                    <th>Brand/Model</th>
+                    <th>Status</th>
+                    <th>OwnerId</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var car in Model.AllCars.OrderByDescending(c => c.CreatedAt))
+                {
+                    <tr style="@(car.Status == "Pending" ? "background: #fff3cd;" : "")">
+                        <td>@car.CarId</td>
+                        <td><strong>@car.LicensePlate</strong></td>
+                        <td>@car.Brand @car.Model</td>
+                        <td>
+                            <span class="badge bg-@(car.Status == "Pending" ? "warning" : car.Status == "Available" ? "success" : "secondary")">
+                                @car.Status
+                            </span>
+                        </td>
+                        <td>@car.OwnerId</td>
+                        <td>@car.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No cars found in database!
+        </div>
+    }
+
+    <hr/>
+    
+    <h3>All Owners</h3>
+    @if (Model.AllOwners.Any())
+    {
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>OwnerId</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>IsVerified</th>
+                    <th>Total Cars</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var owner in Model.AllOwners)
+                {
+                    var carCount = Model.AllCars.Count(c => c.OwnerId == owner.OwnerId);
+                    <tr>
+                        <td>@owner.OwnerId</td>
+                        <td>@owner.FullName</td>
+                        <td>@owner.Email</td>
+                        <td>@owner.PhoneNumber</td>
+                        <td>
+                            <span class="badge bg-@(owner.IsVerified ? "success" : "secondary")">
+                                @(owner.IsVerified ? "Yes" : "No")
+                            </span>
+                        </td>
+                        <td>@carCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No owners found!
+        </div>
+    }
+</div>

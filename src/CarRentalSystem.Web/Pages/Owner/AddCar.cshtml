@@ -1,0 +1,588 @@
+@page
+@model CarRentalSystem.Web.Pages.Owner.AddCarModel
+@{
+    ViewData["Title"] = "Đăng ký xe";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .add-car-wrapper {
+        background: #f5f5f5;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .progress-steps {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 3rem;
+        margin-bottom: 3rem;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .step-number {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .step.active .step-number {
+        background: #4caf50;
+        color: white;
+    }
+    
+    .step-label {
+        color: #999;
+        font-size: 0.9rem;
+    }
+    
+    .step.active .step-label {
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .step-separator {
+        width: 40px;
+        height: 2px;
+        background: #ddd;
+        margin-bottom: 30px;
+    }
+    
+    .form-container {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        max-width: 700px;
+        margin: 0 auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #4caf50;
+    }
+    
+    .error-message {
+        color: #f44336;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    .feature-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .feature-item:hover {
+        border-color: #4caf50;
+    }
+    
+    .feature-item input[type="checkbox"] {
+        display: none;
+    }
+    
+    .feature-item input[type="checkbox"]:checked + label {
+        color: #4caf50;
+        font-weight: bold;
+    }
+    
+    .feature-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .btn-next {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .btn-next:hover {
+        background: #45a049;
+    }
+    
+    .step-content {
+        display: none;
+    }
+    
+    .step-content.active {
+        display: block;
+    }
+    
+    .price-suffix {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #666;
+    }
+    
+    .input-with-suffix {
+        position: relative;
+    }
+    
+    .discount-slider {
+        width: 100%;
+    }
+    
+    .discount-value {
+        text-align: right;
+        font-weight: bold;
+        color: #4caf50;
+    }
+    
+    .alert-warning {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+    }
+    
+    .image-upload-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    .image-upload-box {
+        aspect-ratio: 3/2;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        background: #f9f9f9;
+    }
+    
+    .image-upload-box:hover {
+        border-color: #4caf50;
+    }
+    
+    .image-upload-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .image-placeholder {
+        text-align: center;
+        color: #999;
+    }
+    
+
+</style>
+
+<div class="add-car-wrapper">
+    <div class="container">
+        <h1 class="text-center mb-4">Đăng ký xe</h1>
+        
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="step active" id="step-indicator-1">
+                <div class="step-number">1</div>
+                <div class="step-label">Thông tin</div>
+            </div>
+            <div class="step-separator"></div>
+            <div class="step" id="step-indicator-2">
+                <div class="step-number">2</div>
+                <div class="step-label">Cho thuê</div>
+            </div>
+            <div class="step-separator"></div>
+            <div class="step" id="step-indicator-3">
+                <div class="step-number">3</div>
+                <div class="step-label">Hình ảnh</div>
+            </div>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" id="addCarForm" novalidate onsubmit="return validateSubmit()">
+            <!-- Step 1: Thông tin xe -->
+            <div class="form-container step-content active" id="step-1">
+                <h2 class="section-title">Biển số xe</h2>
+                @if (!string.IsNullOrEmpty(Model.LicensePlateError))
+                {
+                    <div class="error-message">⚠️ @Model.LicensePlateError</div>
+                }
+                <div class="form-group">
+                    <input type="text" class="form-control" asp-for="LicensePlate" placeholder="51A-09890" required />
+                </div>
+                
+                <h2 class="section-title">Thông tin cơ bản</h2>
+                @if (!string.IsNullOrEmpty(Model.BasicInfoError))
+                {
+                    <div class="error-message">⚠️ @Model.BasicInfoError</div>
+                }
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Hãng xe</label>
+                            <select class="form-select" asp-for="Brand" required>
+                                <option value="">Chọn hãng xe</option>
+                                <option value="Toyota">Toyota</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Ford">Ford</option>
+                                <option value="Mazda">Mazda</option>
+                                <option value="Hyundai">Hyundai</option>
+                                <option value="Kia">Kia</option>
+                                <option value="VinFast">VinFast</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Mẫu xe</label>
+                            <input type="text" class="form-control" asp-for="Model" placeholder="FORD ESCAPE" required />
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Số ghế</label>
+                            <select class="form-select" asp-for="SeatingCapacity" required>
+                                <option value="">Chọn số ghế</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="16">16</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Năm sản xuất</label>
+                            <input type="number" class="form-control" asp-for="Year" placeholder="2025" min="1990" max="2030" required />
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Truyền động</label>
+                            <select class="form-select" asp-for="TransmissionType" required>
+                                <option value="">Chọn loại truyền động</option>
+                                <option value="Số tự động">Số tự động</option>
+                                <option value="Số sàn">Số sàn</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Loại nhiên liệu</label>
+                            <select class="form-select" asp-for="FuelType" required>
+                                <option value="">Chọn nhiên liệu</option>
+                                <option value="Xăng">Xăng</option>
+                                <option value="Dầu">Dầu</option>
+                                <option value="Điện">Điện</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mức tiêu thụ nhiên liệu</label>
+                    <small class="text-muted d-block mb-2">Số lít nhiên liệu cho quãng đường 100km</small>
+                    <input type="number" class="form-control" asp-for="Mileage" placeholder="10" step="0.1" required />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" asp-for="Description" rows="4" placeholder="Mô tả chi tiết về xe..."></textarea>
+                </div>
+                
+                <h2 class="section-title">Tính năng</h2>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🗺️</div>
+                        <input type="checkbox" name="Features" value="Bản đồ" id="feature-map" />
+                        <label for="feature-map">Bản đồ</label>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📡</div>
+                        <input type="checkbox" name="Features" value="Bluetooth" id="feature-bluetooth" />
+                        <label for="feature-bluetooth">Bluetooth</label>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📷</div>
+                        <input type="checkbox" name="Features" value="Camera 360" id="feature-camera" />
+                        <label for="feature-camera">Camera 360</label>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">❄️</div>
+                        <input type="checkbox" name="Features" value="Điều hòa" id="feature-ac" />
+                        <label for="feature-ac">Điều hòa</label>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📱</div>
+                        <input type="checkbox" name="Features" value="USB" id="feature-usb" />
+                        <label for="feature-usb">USB</label>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎵</div>
+                        <input type="checkbox" name="Features" value="Loa" id="feature-speaker" />
+                        <label for="feature-speaker">Loa</label>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn-next" onclick="nextStep(2)">Tiếp tục →</button>
+            </div>
+            
+            <!-- Step 2: Cho thuê -->
+            <div class="form-container step-content" id="step-2">
+                <h2 class="section-title">Đơn giá thuê mặc định</h2>
+                <small class="text-muted d-block mb-3">Đơn giá áp dụng cho tất cả các ngày. Bạn có thể tùy chỉnh giá khác cho các ngày đặc biệt trong mục quản lý xe sau khi đăng ký.</small>
+                <div class="form-group">
+                    <label class="form-label">Giá đề xuất: 830K</label>
+                    <div class="input-with-suffix">
+                        <input type="number" class="form-control" asp-for="DailyRate" placeholder="830" required />
+                        <span class="price-suffix">K</span>
+                    </div>
+                </div>
+                
+                <h2 class="section-title mt-4">Giảm giá</h2>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="enableDiscount" onchange="toggleDiscount()">
+                    <label class="form-check-label" for="enableDiscount">Giảm giá thuê tuần (% trên đơn giá)</label>
+                </div>
+                
+                <div id="discountSection" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Giảm đề xuất: 20%</label>
+                        <input type="range" class="form-range discount-slider" asp-for="WeeklyDiscount" min="0" max="50" step="5" value="5" oninput="updateDiscountValue(this.value)">
+                        <div class="discount-value" id="discountValue">5%</div>
+                    </div>
+                    
+                    <div class="alert-warning">
+                        ⚡ Khi tính năng được thiết lập, hệ thống sẽ tự động nhận chuyến ngay sau khi khách thuê đặt xe. Tính năng giúp cải thiện tỷ lệ nhận chuyến cho thuê từ 80% ~ 120%, kết nối khách hàng nhanh chóng.
+                    </div>
+                </div>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" asp-for="AutoAccept">
+                    <label class="form-check-label">Tối ưu nhận chuyến</label>
+                </div>
+                
+                <h2 class="section-title mt-4">Địa chỉ xe</h2>
+                <div class="form-group">
+                    <label class="form-label">Nhập địa chỉ chi tiết của xe</label>
+                    <input type="text" class="form-control" asp-for="Location" placeholder="Ví dụ: Đường Nam Kì Khởi Nghĩa, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh" required />
+                    <small class="text-muted">Địa chỉ này sẽ hiển thị cho khách hàng khi đặt xe</small>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary flex-fill" onclick="prevStep(1)">← Quay lại</button>
+                    <button type="button" class="btn-next flex-fill" onclick="nextStep(3)">Tiếp tục →</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Hình ảnh -->
+            <div class="form-container step-content" id="step-3">
+                <h2 class="section-title">Hình ảnh xe</h2>
+                <small class="text-muted d-block mb-3">Tải lên 3 hình ảnh của xe (tối thiểu 1 ảnh)</small>
+                
+                <div class="image-upload-grid">
+                    <div class="image-upload-box" onclick="document.getElementById('image1').click()">
+                        <input type="file" id="image1" asp-for="Image1" accept="image/*" style="display: none;" onchange="previewImage(this, 'preview1')" />
+                        <div class="image-placeholder" id="preview1">
+                            <div>📷</div>
+                            <div>Ảnh 1</div>
+                        </div>
+                    </div>
+                    <div class="image-upload-box" onclick="document.getElementById('image2').click()">
+                        <input type="file" id="image2" asp-for="Image2" accept="image/*" style="display: none;" onchange="previewImage(this, 'preview2')" />
+                        <div class="image-placeholder" id="preview2">
+                            <div>📷</div>
+                            <div>Ảnh 2</div>
+                        </div>
+                    </div>
+                    <div class="image-upload-box" onclick="document.getElementById('image3').click()">
+                        <input type="file" id="image3" asp-for="Image3" accept="image/*" style="display: none;" onchange="previewImage(this, 'preview3')" />
+                        <div class="image-placeholder" id="preview3">
+                            <div>📷</div>
+                            <div>Ảnh 3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <button type="button" class="btn btn-outline-secondary flex-fill" onclick="prevStep(2)">← Quay lại</button>
+                    <button type="submit" class="btn-next flex-fill">✓ Hoàn tất đăng ký</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function nextStep(step) {
+        // Validate current step before moving
+        const currentStep = document.querySelector('.step-content.active');
+        const inputs = currentStep.querySelectorAll('input[required], select[required], textarea[required]');
+        let valid = true;
+        let missingFields = [];
+        
+        inputs.forEach(input => {
+            if (!input.value && input.type !== 'file') {
+                input.style.borderColor = 'red';
+                const label = currentStep.querySelector(`label[for="${input.id}"]`);
+                missingFields.push(label ? label.innerText : input.name);
+                valid = false;
+            } else {
+                input.style.borderColor = '';
+            }
+        });
+        
+        if (!valid) {
+            alert('Vui lòng điền đầy đủ thông tin bắt buộc:\n' + missingFields.join('\n'));
+            return;
+        }
+        
+        // Hide all steps
+        document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+        
+        // Show target step
+        document.getElementById('step-' + step).classList.add('active');
+        document.getElementById('step-indicator-' + step).classList.add('active');
+        
+        // Scroll to top
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    
+    function prevStep(step) {
+        nextStep(step);
+    }
+    
+    function toggleDiscount() {
+        const checkbox = document.getElementById('enableDiscount');
+        const section = document.getElementById('discountSection');
+        section.style.display = checkbox.checked ? 'block' : 'none';
+    }
+    
+    function updateDiscountValue(value) {
+        document.getElementById('discountValue').textContent = value + '%';
+    }
+    
+    function previewImage(input, previewId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById(previewId);
+                preview.innerHTML = '<img src="' + e.target.result + '" alt="Preview" />';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    
+    // Feature checkbox styling
+    document.querySelectorAll('.feature-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const checkbox = this.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            if (checkbox.checked) {
+                this.style.borderColor = '#4caf50';
+                this.style.background = '#f1f8f4';
+            } else {
+                this.style.borderColor = '#ddd';
+                this.style.background = 'white';
+            }
+        });
+    });
+    
+    // Validate form submission
+    function validateSubmit() {
+        console.log('Form submitting...');
+        
+        const image1 = document.getElementById('Image1');
+        const image2 = document.getElementById('Image2');
+        const image3 = document.getElementById('Image3');
+        
+        console.log('Image1 files:', image1.files.length);
+        console.log('Image2 files:', image2.files.length);
+        console.log('Image3 files:', image3.files.length);
+        
+        if (!image1.files.length && !image2.files.length && !image3.files.length) {
+            alert('Vui lòng tải lên ít nhất 1 hình ảnh xe!');
+            return false;
+        }
+        
+        // Confirmation dialog
+        if (!confirm('Bạn có chắc chắn muốn nộp đơn đăng ký xe này không?\n\nĐơn sẽ được gửi đến staff để duyệt.')) {
+            return false;
+        }
+        
+        const submitBtn = document.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang gửi đơn...';
+        }
+        
+        console.log('Form validation passed, submitting...');
+        return true;
+    }
+</script>

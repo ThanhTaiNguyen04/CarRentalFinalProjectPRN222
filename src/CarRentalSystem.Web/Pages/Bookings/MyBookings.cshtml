@@ -1,0 +1,88 @@
+@page
+@model CarRentalSystem.Web.Pages.Bookings.MyBookingsModel
+@{
+    ViewData["Title"] = "Chuyến của tôi";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-calendar-check"></i> Chuyến của tôi</h2>
+            <p class="text-muted">Xem và quản lý các chuyến thuê xe của bạn</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active" data-bs-toggle="tab" href="#all">Tất cả chuyến</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" href="#pending">Chờ xác nhận</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" href="#confirmed">Đã xác nhận</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" href="#completed">Hoàn thành</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" href="#cancelled">Đã huỷ</a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="all">
+            @if (Model.Bookings != null && Model.Bookings.Any())
+            {
+                foreach (var booking in Model.Bookings)
+                {
+                    <partial name="_BookingCard" model="booking" />
+                }
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> Bạn chưa có chuyến nào.
+                    <a asp-page="/Cars/Index" class="alert-link">Xem danh sách xe</a> để đặt chuyến đầu tiên!
+                </div>
+            }
+        </div>
+        
+        <div class="tab-pane fade" id="pending">
+            @foreach (var booking in Model.Bookings.Where(b => b.Status == "Pending"))
+            {
+                <partial name="_BookingCard" model="booking" />
+            }
+        </div>
+        
+        <div class="tab-pane fade" id="confirmed">
+            @foreach (var booking in Model.Bookings.Where(b => b.Status == "Confirmed"))
+            {
+                <partial name="_BookingCard" model="booking" />
+            }
+        </div>
+        
+        <div class="tab-pane fade" id="completed">
+            @foreach (var booking in Model.Bookings.Where(b => b.Status == "Completed"))
+            {
+                <partial name="_BookingCard" model="booking" />
+            }
+        </div>
+        
+        <div class="tab-pane fade" id="cancelled">
+            @foreach (var booking in Model.Bookings.Where(b => b.Status == "Cancelled"))
+            {
+                <partial name="_BookingCard" model="booking" />
+            }
+        </div>
+    </div>
+</div>

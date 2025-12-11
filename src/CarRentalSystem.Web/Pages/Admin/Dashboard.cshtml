@@ -1,0 +1,1306 @@
+@page
+@model CarRentalSystem.Web.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Top Bar -->
+<div class="top-bar">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="page-title">
+                        <span class="title-icon">
+                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                        </span>
+                        Dashboard
+                    </h1>
+                    <p class="page-subtitle">
+                        <i class="bi bi-calendar-event"></i>
+                        @DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="/Staff/Bookings" class="action-btn action-btn-primary me-2">
+                        <i class="bi bi-clipboard-check-fill"></i>
+                        <span>Quản lý đơn</span>
+                    </a>
+                    <button class="action-btn action-btn-secondary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+
+        @if (Model.AdminStats != null)
+        {
+            <!-- Main Metric Cards -->
+            <div class="row g-3 mb-4">
+                <!-- Total Cars -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card metric-blue">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="bi bi-car-front-fill"></i>
+                            </div>
+                            <div class="metric-trend metric-trend-up">
+                                <i class="bi bi-arrow-up"></i>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value">@Model.AdminStats.TotalCars</div>
+                            <div class="metric-label">Tổng số xe</div>
+                        </div>
+                        <div class="metric-footer">
+                            <span class="metric-detail">
+                                <i class="bi bi-speedometer2 text-primary"></i>
+                                Sẵn sàng cho thuê
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Bookings -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card metric-green">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div class="metric-trend metric-trend-up">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value">@Model.AdminStats.TotalBookings</div>
+                            <div class="metric-label">Tổng đơn thuê</div>
+                        </div>
+                        <div class="metric-footer">
+                            <span class="metric-detail">
+                                <i class="bi bi-patch-check-fill text-success"></i>
+                                Tất cả trạng thái
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Users -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card metric-purple">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <div class="metric-trend metric-trend-up">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value">@Model.AdminStats.TotalUsers</div>
+                            <div class="metric-label">Tổng người dùng</div>
+                        </div>
+                        <div class="metric-footer">
+                            <span class="metric-detail">
+                                <i class="bi bi-patch-check-fill text-info"></i>
+                                Tất cả hoạt động
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Revenue -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="metric-card metric-gradient">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                            <div class="metric-trend metric-trend-up">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value">@Model.AdminStats.TotalRevenue.ToString("N0")₫</div>
+                            <div class="metric-label">Tổng doanh thu</div>
+                        </div>
+                        <div class="metric-footer">
+                            <span class="metric-detail">
+                                <i class="bi bi-calendar-range-fill"></i>
+                                Tất cả thời gian
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Stats Cards -->
+            <div class="row g-3 mb-4">
+                @{
+                    var pendingCount = Model.AdminStats.BookingsByStatus?.FirstOrDefault(b => b.Status == "Pending")?.Count ?? 0;
+                    var confirmedCount = Model.AdminStats.BookingsByStatus?.FirstOrDefault(b => b.Status == "Confirmed")?.Count ?? 0;
+                    var completedCount = Model.AdminStats.BookingsByStatus?.FirstOrDefault(b => b.Status == "Completed")?.Count ?? 0;
+                    var cancelledCount = Model.AdminStats.BookingsByStatus?.FirstOrDefault(b => b.Status == "Cancelled")?.Count ?? 0;
+                }
+                
+                <!-- Chờ xác nhận -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="booking-stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%); border: none;">
+                        <div class="stat-icon" style="background: rgba(255, 255, 255, 0.2);">
+                            <i class="bi bi-hourglass-split text-white"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label text-white" style="opacity: 0.95;">CHỜ XÁC NHẬN</div>
+                            <div class="stat-value text-white">@pendingCount</div>
+                        </div>
+                        <div class="stat-badge" style="background: rgba(255, 255, 255, 0.25);">
+                            <i class="bi bi-clock-fill text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đã xác nhận -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="booking-stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border: none;">
+                        <div class="stat-icon" style="background: rgba(255, 255, 255, 0.2);">
+                            <i class="bi bi-check-circle-fill text-white"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label text-white" style="opacity: 0.95;">ĐÃ XÁC NHẬN</div>
+                            <div class="stat-value text-white">@confirmedCount</div>
+                        </div>
+                        <div class="stat-badge" style="background: rgba(255, 255, 255, 0.25);">
+                            <i class="bi bi-check-lg text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hoàn thành -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="booking-stat-card" style="background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%); border: none;">
+                        <div class="stat-icon" style="background: rgba(255, 255, 255, 0.2);">
+                            <i class="bi bi-check-all text-white"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label text-white" style="opacity: 0.95;">HOÀN THÀNH</div>
+                            <div class="stat-value text-white">@completedCount</div>
+                        </div>
+                        <div class="stat-badge" style="background: rgba(255, 255, 255, 0.25);">
+                            <i class="bi bi-star-fill text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đã hủy -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="booking-stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #e91e63 100%); border: none;">
+                        <div class="stat-icon" style="background: rgba(255, 255, 255, 0.2);">
+                            <i class="bi bi-x-circle-fill text-white"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label text-white" style="opacity: 0.95;">ĐÃ HỦY</div>
+                            <div class="stat-value text-white">@cancelledCount</div>
+                        </div>
+                        <div class="stat-badge" style="background: rgba(255, 255, 255, 0.25);">
+                            <i class="bi bi-x-lg text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Charts Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-graph-up-arrow text-primary me-2"></i>Doanh thu theo tháng
+                                </h5>
+                                <p class="text-muted small mb-0">Biểu đồ doanh thu 12 tháng gần nhất</p>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary active">12 tháng</button>
+                                <button type="button" class="btn btn-outline-secondary">6 tháng</button>
+                                <button type="button" class="btn btn-outline-secondary">3 tháng</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        <canvas id="revenueChart" height="80"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi bi-pie-chart-fill text-success me-2"></i>Trạng thái đơn thuê
+                        </h5>
+                        <p class="text-muted small mb-0">Phân bổ theo trạng thái</p>
+                    </div>
+                    <div class="card-body pt-0">
+                        <canvas id="bookingStatusChart"></canvas>
+                        <div class="mt-3">
+                            @foreach (var status in Model.AdminStats.BookingsByStatus)
+                            {
+                                var percentage = Model.AdminStats.TotalBookings > 0 
+                                    ? (double)status.Count / Model.AdminStats.TotalBookings * 100 
+                                    : 0;
+                                var colorClass = status.Status switch
+                                {
+                                    "Pending" => "warning",
+                                    "Confirmed" => "success",
+                                    "Completed" => "primary",
+                                    "Cancelled" => "danger",
+                                    _ => "secondary"
+                                };
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small">
+                                        <i class="bi bi-circle-fill text-@colorClass me-1" style="font-size: 8px;"></i>
+                                        @(status.Status switch
+                                        {
+                                            "Pending" => "Chờ xác nhận",
+                                            "Confirmed" => "Đã xác nhận",
+                                            "Completed" => "Hoàn thành",
+                                            "Cancelled" => "Đã hủy",
+                                            _ => status.Status
+                                        })
+                                    </span>
+                                    <span class="badge bg-@colorClass bg-opacity-10 text-@colorClass">
+                                        @status.Count (@percentage.ToString("0.0")%)
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-star-fill text-warning me-2"></i>Xe được đánh giá cao
+                                </h5>
+                                <p class="text-muted small mb-0">Top 5 xe có rating tốt nhất</p>
+                            </div>
+                            <a href="/Cars" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Xem tất cả
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        @if (Model.TopRatedCars != null && Model.TopRatedCars.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="border-0">Xe</th>
+                                            <th class="border-0 text-center">Đánh giá</th>
+                                            <th class="border-0 text-center">Reviews</th>
+                                            <th class="border-0 text-center">Lượt thuê</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var car in Model.TopRatedCars.Take(5))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="stat-icon-sm bg-primary bg-opacity-10 text-primary rounded me-3">
+                                                            <i class="bi bi-car-front-fill"></i>
+                                                        </div>
+                                                        <div>
+                                                            <strong class="d-block">@car.Name</strong>
+                                                            <small class="text-muted">@car.Brand</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="badge bg-warning bg-opacity-10 text-warning">
+                                                        <i class="bi bi-star-fill"></i> @car.AverageRating.ToString("0.0")
+                                                    </div>
+                                                </td>
+                                                <td class="text-center fw-semibold">@car.TotalReviews</td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-success bg-opacity-10 text-success">
+                                                        @car.TotalBookings lượt
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">Chưa có dữ liệu đánh giá</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-clock-history text-info me-2"></i>Đơn thuê gần đây
+                                </h5>
+                                <p class="text-muted small mb-0">10 đơn thuê mới nhất</p>
+                            </div>
+                            <a href="/Staff/Bookings" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-list-ul"></i> Xem tất cả
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        @if (Model.RecentBookings != null && Model.RecentBookings.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="border-0">Mã đơn</th>
+                                            <th class="border-0">Khách hàng</th>
+                                            <th class="border-0">Xe</th>
+                                            <th class="border-0 text-center">Trạng thái</th>
+                                            <th class="border-0 text-end">Số tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var booking in Model.RecentBookings.Take(10))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <a href="/Staff/BookingDetails?id=@booking.BookingId" class="text-decoration-none fw-semibold">
+                                                        #@booking.BookingId
+                                                    </a>
+                                                    <br><small class="text-muted">@booking.CreatedAt.ToString("dd/MM HH:mm")</small>
+                                                </td>
+                                                <td>
+                                                    <span class="d-block">@booking.UserName</span>
+                                                    <small class="text-muted">@booking.CustomerPhone</small>
+                                                </td>
+                                                <td>
+                                                    <span class="text-truncate d-inline-block" style="max-width: 150px;" title="@booking.CarName">
+                                                        @booking.CarName
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    @{
+                                                        var statusBadge = booking.Status switch
+                                                        {
+                                                            "Pending" => "bg-warning text-dark",
+                                                            "Confirmed" => "bg-success",
+                                                            "Completed" => "bg-primary",
+                                                            "Cancelled" => "bg-danger",
+                                                            _ => "bg-secondary"
+                                                        };
+                                                        var statusText = booking.Status switch
+                                                        {
+                                                            "Pending" => "Chờ duyệt",
+                                                            "Confirmed" => "Đã duyệt",
+                                                            "Completed" => "Hoàn thành",
+                                                            "Cancelled" => "Đã hủy",
+                                                            _ => booking.Status
+                                                        };
+                                                    }
+                                                    <span class="badge @statusBadge">@statusText</span>
+                                                </td>
+                                                <td class="text-end fw-bold text-primary">
+                                                    @booking.TotalAmount.ToString("N0") ₫
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">Chưa có đơn thuê nào</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Users Section -->
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-person-plus-fill text-primary me-2"></i>Người dùng đăng ký gần đây
+                                </h5>
+                                <p class="text-muted small mb-0">5 người dùng mới nhất</p>
+                            </div>
+                            <a href="/Admin/Users" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Xem tất cả
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        @if (Model.RecentUsers?.Any() == true)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="border-0">Họ tên</th>
+                                            <th class="border-0">Email</th>
+                                            <th class="border-0">Số điện thoại</th>
+                                            <th class="border-0 text-center">Vai trò</th>
+                                            <th class="border-0">Ngày đăng ký</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var user in Model.RecentUsers.Take(5))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="stat-icon-sm bg-primary bg-opacity-10 text-primary rounded me-3">
+                                                            <i class="bi bi-person-fill"></i>
+                                                        </div>
+                                                        <div>
+                                                            <strong class="d-block">@(user.FullName ?? "Chưa cập nhật")</strong>
+                                                            <small class="text-muted">ID: @user.UserId</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>@user.Email</td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(user.PhoneNumber))
+                                                    {
+                                                        @user.PhoneNumber
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted fst-italic">Chưa có</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    @{
+                                                        var roleBadge = user.Role switch
+                                                        {
+                                                            "Admin" => "bg-warning text-dark",
+                                                            "Staff" => "bg-info",
+                                                            "Customer" => "bg-success",
+                                                            _ => "bg-secondary"
+                                                        };
+                                                        var roleText = user.Role switch
+                                                        {
+                                                            "Admin" => "Quản trị",
+                                                            "Staff" => "Nhân viên",
+                                                            "Customer" => "Khách hàng",
+                                                            _ => user.Role
+                                                        };
+                                                    }
+                                                    <span class="badge @roleBadge">@roleText</span>
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-calendar3 me-1"></i>
+                                                        @user.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                                    </small>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">Chưa có người dùng mới</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Không thể tải dữ liệu dashboard. Vui lòng thử lại sau.
+        </div>
+    }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        @if (Model.AdminStats != null)
+        {
+            <text>
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdminStats.RevenueByMonth.Select(m => m.MonthName))),
+                    datasets: [{
+                        label: 'Doanh thu (₫)',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdminStats.RevenueByMonth.Select(m => m.Revenue))),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { 
+                            display: false 
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' ₫';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN') + ' ₫';
+                                },
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Booking Status Chart
+            const statusCtx = document.getElementById('bookingStatusChart').getContext('2d');
+            const statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdminStats.BookingsByStatus.Select(b => 
+                b.Status == "Pending" ? "Chờ duyệt" :
+                b.Status == "Confirmed" ? "Đã duyệt" :
+                b.Status == "Completed" ? "Hoàn thành" :
+                b.Status == "Cancelled" ? "Đã hủy" : b.Status
+            )));
+            const statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdminStats.BookingsByStatus.Select(b => b.Count))),
+                        backgroundColor: ['#ffc107', '#28a745', '#0d6efd', '#dc3545'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { 
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+            </text>
+        }
+    </script>
+}
+
+<style>
+    /* Dashboard Layout */
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+        background: #F9FAFB;
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        width: 280px;
+        background: linear-gradient(180deg, #1F2937 0%, #111827 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+        overflow-y: auto;
+    }
+
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: white;
+    }
+
+    .sidebar-brand i {
+        font-size: 1.5rem;
+        color: #6366F1;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 1.5rem 0;
+        overflow-y: auto;
+    }
+
+    .nav-section {
+        margin-bottom: 2rem;
+    }
+
+    .nav-section-title {
+        padding: 0 1.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9CA3AF;
+        letter-spacing: 0.05em;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: #D1D5DB;
+        text-decoration: none;
+        transition: all 0.2s;
+        position: relative;
+        margin: 0.25rem 0.75rem;
+        border-radius: 8px;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .nav-item.active {
+        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .nav-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    .nav-item span:first-of-type {
+        flex: 1;
+        font-size: 0.95rem;
+    }
+
+    .nav-badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.125rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .nav-badge.badge-warning {
+        background: #F59E0B;
+        color: white;
+    }
+
+    .sidebar-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .user-info {
+        flex: 1;
+    }
+
+    .user-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .user-role {
+        font-size: 0.75rem;
+        color: #9CA3AF;
+    }
+
+    /* Main Content */
+    .dashboard-content {
+        flex: 1;
+        margin-left: 280px;
+        padding: 2rem;
+        min-height: 100vh;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .dashboard-sidebar {
+            width: 0;
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+
+        .dashboard-content {
+            margin-left: 0;
+        }
+    }
+
+    /* Modern Dashboard Design System */
+    :root {
+        --color-blue: #4F46E5;
+        --color-green: #10B981;
+        --color-purple: #8B5CF6;
+        --color-gradient-start: #667eea;
+        --color-gradient-end: #764ba2;
+        --color-text-primary: #1F2937;
+        --color-text-secondary: #6B7280;
+        --color-bg: #F9FAFB;
+        --color-white: #FFFFFF;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+    }
+
+    /* Dashboard Container */
+    .admin-dashboard {
+        background: var(--color-bg);
+        min-height: 100vh;
+        padding-bottom: 3rem;
+    }
+
+    /* Top Bar */
+    .top-bar {
+        background: var(--color-white);
+        padding: 1.75rem 0;
+        box-shadow: var(--shadow-sm);
+        border-bottom: 1px solid #E5E7EB;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .title-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--color-text-secondary);
+        font-size: 0.95rem;
+        margin: 0.5rem 0 0 0;
+        font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .action-btn-primary {
+        background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .action-btn-primary:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .action-btn-secondary {
+        background: var(--color-white);
+        color: var(--color-text-primary);
+        border: 1px solid #E5E7EB;
+    }
+
+    .action-btn-secondary:hover {
+        background: var(--color-bg);
+        border-color: #D1D5DB;
+    }
+
+    /* Booking Stats Cards */
+    .booking-stat-card {
+        padding: 1.25rem;
+        border-radius: 12px;
+        border: 2px solid;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .booking-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-stat-card .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .booking-stat-card .stat-content {
+        flex: 1;
+    }
+
+    .booking-stat-card .stat-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .booking-stat-card .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .booking-stat-card .stat-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Metric Cards */
+    .metric-card {
+        background: var(--color-white);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+        border-left: 4px solid transparent;
+    }
+
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        opacity: 0.05;
+        border-radius: 50%;
+        transform: translate(30%, -30%);
+    }
+
+    .metric-blue { border-left-color: var(--color-blue); }
+    .metric-green { border-left-color: var(--color-green); }
+    .metric-purple { border-left-color: var(--color-purple); }
+    .metric-gradient {
+        border-left: none;
+        background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+        color: white;
+    }
+
+    .metric-blue::before { background: var(--color-blue); }
+    .metric-green::before { background: var(--color-green); }
+    .metric-purple::before { background: var(--color-purple); }
+    .metric-gradient::before { background: white; opacity: 0.1; }
+
+    .metric-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .metric-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .metric-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .metric-blue .metric-icon {
+        background: rgba(79, 70, 229, 0.1);
+        color: var(--color-blue);
+    }
+
+    .metric-green .metric-icon {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--color-green);
+    }
+
+    .metric-purple .metric-icon {
+        background: rgba(139, 92, 246, 0.1);
+        color: var(--color-purple);
+    }
+
+    .metric-gradient .metric-icon {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .metric-card:hover .metric-icon {
+        transform: scale(1.1) rotate(-8deg);
+    }
+
+    .metric-trend {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .metric-trend-up {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--color-green);
+    }
+
+    .metric-gradient .metric-trend {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .metric-body {
+        margin-bottom: 0.875rem;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.375rem;
+        letter-spacing: -0.02em;
+    }
+
+    .metric-label {
+        font-size: 0.875rem;
+        color: var(--color-text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .metric-gradient .metric-label {
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .metric-footer {
+        padding-top: 0.875rem;
+        border-top: 1px solid #F3F4F6;
+    }
+
+    .metric-gradient .metric-footer {
+        border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .metric-detail {
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+    }
+
+    .metric-gradient .metric-detail {
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .metric-detail strong {
+        font-weight: 700;
+    }
+
+    /* Charts */
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+    }
+
+    .card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    /* Tables */
+    .table-hover tbody tr {
+        transition: all 0.2s;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+        transform: scale(1.01);
+    }
+
+    /* Quick Links */
+    .quick-link-card {
+        display: block;
+        transition: transform 0.3s;
+    }
+
+    .quick-link-card:hover {
+        transform: translateY(-8px);
+    }
+
+    .stat-icon-sm {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .stat-icon-lg {
+        width: 65px;
+        height: 65px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: transform 0.3s;
+    }
+
+    .quick-link-card:hover .stat-icon-lg {
+        transform: rotate(10deg) scale(1.1);
+    }
+
+    /* Badges */
+    .badge {
+        padding: 0.5rem 0.85rem;
+        font-weight: 500;
+        border-radius: 8px;
+    }
+
+    /* Animations */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .metric-card {
+        animation: fadeInUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation-fill-mode: both;
+    }
+
+    .metric-card:nth-child(1) { animation-delay: 0.1s; }
+    .metric-card:nth-child(2) { animation-delay: 0.2s; }
+    .metric-card:nth-child(3) { animation-delay: 0.3s; }
+    .metric-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .page-title {
+        animation: slideIn 0.6s ease-out;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+
+        .action-btn span {
+            display: none;
+        }
+    }
+</style>

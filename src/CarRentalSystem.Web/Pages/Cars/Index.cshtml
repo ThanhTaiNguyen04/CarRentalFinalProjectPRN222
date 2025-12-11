@@ -1,0 +1,332 @@
+@page
+@model CarRentalSystem.Web.Pages.Cars.IndexModel
+@{
+    ViewData["Title"] = "Danh sách xe";
+}
+
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="bi bi-car-front me-2"></i> Xe Tự Lái
+        </h1>
+        <p class="lead text-muted">
+            Khám phá chiếc xe hoàn hảo cho hành trình của bạn từ bộ sưu tập cao cấp của chúng tôi
+        </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form method="get" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium">
+                            <i class="bi bi-search me-1"></i> Tìm kiếm
+                        </label>
+                        <input type="text" name="search" class="form-control" placeholder="Tìm theo hãng xe hoặc dòng xe..." value="@Model.SearchTerm" />
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">
+                            <i class="bi bi-grid me-1"></i> Danh mục
+                        </label>
+                        <select name="categoryId" class="form-select" asp-items="Model.Categories">
+                            <option value="">Tất cả</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">Giá tối thiểu</label>
+                        <input type="number" name="minPrice" class="form-control" placeholder="0" value="@Model.MinPrice" />
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">Giá tối đa</label>
+                        <input type="number" name="maxPrice" class="form-control" placeholder="10,000,000" value="@Model.MaxPrice" />
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i> Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    @if (Model.Cars != null && Model.Cars.Any())
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <p class="text-muted mb-0">
+                <i class="bi bi-funnel me-1"></i> 
+                Tìm thấy <strong>@Model.Cars.Count()</strong> xe
+            </p>
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary active">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Cars Grid -->
+        <div class="row g-4">
+            @foreach (var car in Model.Cars)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="car-card h-100">
+                        <!-- Car Image -->
+                        <div class="car-card-image-wrapper">
+                            <img src="@car.ImageUrl" class="car-card-image" alt="@car.Name" />
+                            
+                            <!-- Status Badge -->
+                            @if (car.IsAvailable)
+                            {
+                                <span class="car-card-badge available">
+                                    <i class="bi bi-check-circle me-1"></i> Có sẵn
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="car-card-badge rented">
+                                    <i class="bi bi-clock me-1"></i> Đã thuê
+                                </span>
+                            }
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="car-card-body">
+                            <div class="car-card-category">@car.CategoryName</div>
+                            <h3 class="car-card-title">@car.Name</h3>
+                            
+                            <!-- Features -->
+                            <div class="car-card-features">
+                                <div class="car-feature">
+                                    <i class="bi bi-ev-front"></i>
+                                    <span>@car.TransmissionType</span>
+                                </div>
+                                <div class="car-feature">
+                                    <i class="bi bi-fuel-pump"></i>
+                                    <span>@car.FuelType</span>
+                                </div>
+                                <div class="car-feature">
+                                    <i class="bi bi-people"></i>
+                                    <span>@car.SeatingCapacity chỗ</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Rating -->
+                            @if (car.AverageRating > 0)
+                            {
+                                <div class="car-rating mb-3">
+                                    <span class="rating-stars">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= car.AverageRating)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-star"></i>
+                                            }
+                                        }
+                                    </span>
+                                    <span>@car.AverageRating.ToString("F1") (@car.TotalReviews)</span>
+                                </div>
+                            }
+                            
+                            <!-- Footer -->
+                            <div class="car-card-footer">
+                                <div class="car-price">
+                                    <span class="price-amount">@car.DailyRate.ToString("N0") ₫</span>
+                                    <span class="price-period">/ngày</span>
+                                </div>
+                                <a asp-page="/Cars/Details" asp-route-id="@car.CarId" class="btn btn-primary">
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-search" style="font-size: 4rem; color: var(--text-tertiary);"></i>
+            </div>
+            <h4 class="mb-2">Không tìm thấy xe</h4>
+            <p class="text-muted mb-4">Thử điều chỉnh tiêu chí tìm kiếm hoặc bộ lọc của bạn</p>
+            <a href="/Cars/Index" class="btn btn-primary">
+                <i class="bi bi-arrow-counterclockwise me-2"></i> Đặt lại bộ lọc
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    /* Car Card Styles */
+    .car-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .car-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+
+    .car-card-image-wrapper {
+        position: relative;
+        width: 100%;
+        height: 240px;
+        overflow: hidden;
+        background: #f3f4f6;
+    }
+
+    .car-card-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .car-card:hover .car-card-image {
+        transform: scale(1.1);
+    }
+
+    .car-card-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        z-index: 10;
+    }
+
+    .car-card-badge.available {
+        background: rgba(16, 185, 129, 0.95);
+        color: white;
+    }
+
+    .car-card-badge.rented {
+        background: rgba(239, 68, 68, 0.95);
+        color: white;
+    }
+
+    .car-card-body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .car-card-category {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--primary-color);
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .car-card-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        color: #1f2937;
+        line-height: 1.3;
+    }
+
+    .car-card-features {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .car-feature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .car-feature i {
+        font-size: 1rem;
+        color: var(--primary-color);
+    }
+
+    .car-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .rating-stars {
+        color: #fbbf24;
+    }
+
+    .car-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        gap: 12px;
+    }
+
+    .car-price {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .price-amount {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .price-period {
+        font-size: 0.75rem;
+        color: #9ca3af;
+    }
+
+    /* Responsive */
+    @@media (max-width: 991px) {
+        .car-card-image-wrapper {
+            height: 200px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .car-card-title {
+            font-size: 1rem;
+        }
+
+        .price-amount {
+            font-size: 1.1rem;
+        }
+    }
+</style>

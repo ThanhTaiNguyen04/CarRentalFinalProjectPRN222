@@ -1,0 +1,455 @@
+@page
+@model CarRentalSystem.Web.Pages.Bookings.CreateModel
+@{
+    ViewData["Title"] = "Xác nhận đặt xe";
+}
+
+<style>
+    .main-content {
+        min-height: calc(100vh - 72px - 50px) !important;
+    }
+    
+    .payment-method-card {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .payment-method-card:hover {
+        border-color: var(--bs-primary);
+        background-color: #f8f9fa;
+    }
+    
+    .payment-method-card.active {
+        border-color: var(--bs-primary);
+        background-color: #e7f1ff;
+    }
+    
+    .payment-method-card input[type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-page="/Cars/Index">Xe tự lái</a></li>
+            @if (Model.Car != null)
+            {
+                <li class="breadcrumb-item"><a asp-page="/Cars/Details" asp-route-id="@Model.Car.CarId">@Model.Car.Name</a></li>
+            }
+            <li class="breadcrumb-item active">Xác nhận đặt xe</li>
+        </ol>
+    </nav>
+
+    <!-- Page Title -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-2">
+            <i class="bi bi-calendar-check text-primary me-2"></i> Xác nhận đặt xe
+        </h2>
+        <p class="text-muted">Vui lòng kiểm tra kỹ thông tin trước khi xác nhận</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Car != null)
+    {
+        <div class="row g-4">
+            <!-- Main Column -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <!-- Car Info Summary -->
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-car-front me-2"></i> Thông tin xe
+                        </h5>
+                        <div class="row align-items-center mb-4 pb-4 border-bottom">
+                            <div class="col-md-3">
+                                <img src="@Model.Car.ImageUrl" class="img-fluid rounded-3" alt="@Model.Car.Name">
+                            </div>
+                            <div class="col-md-9">
+                                <div class="mb-2">
+                                    <span class="badge bg-primary-subtle text-primary">@Model.Car.CategoryName</span>
+                                </div>
+                                <h4 class="fw-bold mb-2">@Model.Car.Name</h4>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div>
+                                        <i class="bi bi-ev-front text-primary me-1"></i>
+                                        <span class="small">@Model.Car.TransmissionType</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-fuel-pump text-primary me-1"></i>
+                                        <span class="small">@Model.Car.FuelType</span>
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-people text-primary me-1"></i>
+                                        <span class="small">@Model.Car.SeatingCapacity chỗ</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 class="text-primary fw-bold mb-0" id="displayDailyRate">@Model.Car.DailyRate.ToString("N0") ₫</h3>
+                                    <span class="text-muted">/ngày</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="post" id="bookingForm">
+                            <input type="hidden" asp-for="CarId" />
+                            <input type="hidden" id="hiddenDailyRate" value="@Model.Car.DailyRate" />
+                            
+                            <!-- Date & Time Selection -->
+                            <h5 class="fw-bold mb-3">Thời gian thuê xe</h5>
+                            <div class="row g-3 mb-4 pb-4 border-bottom">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Ngày nhận xe</label>
+                                    <input asp-for="PickupDate" type="date" class="form-control" id="pickupDate" required />
+                                    <span asp-validation-for="PickupDate" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Ngày trả xe</label>
+                                    <input asp-for="ReturnDate" type="date" class="form-control" id="returnDate" required />
+                                    <span asp-validation-for="ReturnDate" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- Location -->
+                            <h5 class="fw-bold mb-3">Địa điểm nhận và trả xe</h5>
+                            <div class="mb-4 pb-4 border-bottom">
+                                <div class="alert alert-info mb-0 d-flex align-items-center">
+                                    <i class="bi bi-geo-alt-fill me-2 fs-5"></i>
+                                    <div>
+                                        <div class="fw-semibold">@Model.Car.Location</div>
+                                        <small class="text-muted">Địa điểm nhận và trả xe cố định theo vị trí xe</small>
+                                    </div>
+                                </div>
+                                <input type="hidden" asp-for="PickupLocation" value="@Model.Car.Location" />
+                                <input type="hidden" asp-for="ReturnLocation" value="@Model.Car.Location" />
+                            </div>
+
+                            <!-- Customer Information -->
+                            <h5 class="fw-bold mb-3">Thông tin người thuê</h5>
+                            <div class="row g-3 mb-4 pb-4 border-bottom">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold small">Họ và tên <span class="text-danger">*</span></label>
+                                    <input asp-for="CustomerName" class="form-control" placeholder="Nhập họ và tên đầy đủ" />
+                                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input asp-for="CustomerPhone" class="form-control" placeholder="Nhập số điện thoại" />
+                                    <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+                                    <input asp-for="CustomerEmail" class="form-control" placeholder="Nhập địa chỉ email" />
+                                    <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- Payment Method -->
+                            <h5 class="fw-bold mb-3">Phương thức thanh toán</h5>
+                            <div class="row g-3 mb-4 pb-4 border-bottom">
+                                <div class="col-md-6">
+                                    <div class="payment-method-card" onclick="selectPayment('cash')">
+                                        <div class="d-flex align-items-center">
+                                            <input type="radio" name="PaymentMethod" value="Cash" id="paymentCash" class="me-3" checked>
+                                            <div class="flex-grow-1">
+                                                <label for="paymentCash" class="form-label mb-0 fw-semibold cursor-pointer">
+                                                    <i class="bi bi-cash-coin text-success fs-4 me-2"></i>
+                                                    Tiền mặt
+                                                </label>
+                                                <div class="small text-muted">Thanh toán khi nhận xe</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="payment-method-card" onclick="selectPayment('momo')">
+                                        <div class="d-flex align-items-center">
+                                            <input type="radio" name="PaymentMethod" value="MoMo" id="paymentMomo" class="me-3">
+                                            <div class="flex-grow-1">
+                                                <label for="paymentMomo" class="form-label mb-0 fw-semibold cursor-pointer">
+                                                    <i class="bi bi-wallet2 text-danger fs-4 me-2"></i>
+                                                    MoMo
+                                                </label>
+                                                <div class="small text-muted">Ví điện tử MoMo</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="payment-method-card" onclick="selectPayment('bank')">
+                                        <div class="d-flex align-items-center">
+                                            <input type="radio" name="PaymentMethod" value="BankTransfer" id="paymentBank" class="me-3">
+                                            <div class="flex-grow-1">
+                                                <label for="paymentBank" class="form-label mb-0 fw-semibold cursor-pointer">
+                                                    <i class="bi bi-bank text-primary fs-4 me-2"></i>
+                                                    Chuyển khoản
+                                                </label>
+                                                <div class="small text-muted">Chuyển khoản ngân hàng</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="payment-method-card" onclick="selectPayment('card')">
+                                        <div class="d-flex align-items-center">
+                                            <input type="radio" name="PaymentMethod" value="CreditCard" id="paymentCard" class="me-3">
+                                            <div class="flex-grow-1">
+                                                <label for="paymentCard" class="form-label mb-0 fw-semibold cursor-pointer">
+                                                    <i class="bi bi-credit-card-2-front text-info fs-4 me-2"></i>
+                                                    Thẻ tín dụng
+                                                </label>
+                                                <div class="small text-muted">Visa, MasterCard, JCB</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Special Requests -->
+                            <h5 class="fw-bold mb-3">Ghi chú thêm</h5>
+                            <div class="mb-4">
+                                <textarea asp-for="SpecialRequests" class="form-control" rows="4" placeholder="Nhập yêu cầu đặc biệt (nếu có). Ví dụ: Ghế trẻ em, GPS, hành lý nhiều..."></textarea>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg py-3">
+                                    <i class="bi bi-check-circle-fill me-2"></i> Xác nhận đặt xe
+                                </button>
+                                <a asp-page="/Cars/Details" asp-route-id="@Model.Car.CarId" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i> Quay lại
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Cost Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-receipt text-primary me-2"></i> Chi tiết thanh toán
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Đơn giá thuê</span>
+                            <strong class="text-dark"><span id="sidebarDailyRate">@Model.Car.DailyRate.ToString("N0")</span> ₫/ngày</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Số ngày thuê</span>
+                            <strong class="text-dark"><span id="numberOfDays">0</span> ngày</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Tạm tính</span>
+                            <strong class="text-dark"><span id="subtotal">0</span> ₫</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Phí dịch vụ (10%)</span>
+                            <strong class="text-dark"><span id="serviceFee">0</span> ₫</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <span class="text-success">
+                                <i class="bi bi-tag-fill me-1"></i> Khuyến mãi
+                            </span>
+                            <strong class="text-success">-<span id="discount">0</span> ₫</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-3">
+                            <h5 class="fw-bold mb-0">Tổng thanh toán</h5>
+                            <h4 class="text-primary fw-bold mb-0"><span id="totalAmount">0</span> ₫</h4>
+                        </div>
+                        
+                        <!-- Payment Info -->
+                        <div class="alert alert-info mt-4 mb-0">
+                            <small class="d-block mb-2">
+                                <i class="bi bi-info-circle me-1"></i> <strong>Chính sách:</strong>
+                            </small>
+                            <small class="text-muted d-block" style="line-height: 1.6;">
+                                • Miễn phí hủy trong vòng 1h sau đặt cọc<br>
+                                • Hủy trước 7 ngày: hoàn 70% tiền cọc<br>
+                                • Giá đã bao gồm bảo hiểm xe<br>
+                                • Đặt cọc trước 30%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> Không tìm thấy thông tin xe
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Payment method selection
+        function selectPayment(method) {
+            $('.payment-method-card').removeClass('active');
+            $(`#payment${method.charAt(0).toUpperCase() + method.slice(1)}`).prop('checked', true).closest('.payment-method-card').addClass('active');
+        }
+
+        $(document).ready(function() {
+            const dailyRateRaw = parseFloat($('#hiddenDailyRate').val()) || parseFloat($('#displayDailyRate').text().replace(/[^0-9]/g, '')) || 0;
+            
+            // Payment card click handler
+            $('.payment-method-card').on('click', function() {
+                $('.payment-method-card').removeClass('active');
+                $(this).addClass('active');
+                $(this).find('input[type="radio"]').prop('checked', true);
+            });
+
+            // Set active on the checked one initially
+            $('input[name="PaymentMethod"]:checked').closest('.payment-method-card').addClass('active');
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            $('#pickupDate').attr('min', today);
+            $('#returnDate').attr('min', today);
+            
+            function formatNumber(num) {
+                return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+            
+            function calculateCost() {
+                const pickupDate = new Date($('#pickupDate').val());
+                const returnDate = new Date($('#returnDate').val());
+                
+                if (pickupDate && returnDate && returnDate > pickupDate) {
+                    const days = Math.ceil((returnDate - pickupDate) / (1000 * 60 * 60 * 24));
+                    const subtotal = dailyRateRaw * days;
+                    const tax = subtotal * 0.10;
+                    const discountRaw = parseFloat($('#discount').text().replace(/,/g, '')) || 0;
+                    const total = subtotal + tax - discountRaw;
+                    
+                    $('#numberOfDays').text(days);
+                    $('#subtotal').text(formatNumber(subtotal));
+                    $('#serviceFee').text(formatNumber(tax));
+                    $('#totalAmount').text(formatNumber(total));
+                } else {
+                    $('#numberOfDays').text('0');
+                    $('#subtotal').text('0');
+                    $('#serviceFee').text('0');
+                    $('#totalAmount').text('0');
+                }
+            }
+            
+            // Update return date minimum when pickup date changes
+            $('#pickupDate').on('change', function() {
+                const pickupDate = $(this).val();
+                if (pickupDate) {
+                    $('#returnDate').attr('min', pickupDate);
+                }
+                calculateCost();
+            });
+            
+            $('#returnDate').on('change', calculateCost);
+            
+            // Calculate cost on page load with pre-populated dates
+            calculateCost();
+            
+            // Apply discount code
+            $('#applyDiscountBtn').on('click', function() {
+                const discountCode = $('#DiscountCode').val().trim();
+                const totalAmountText = $('#totalAmount').text().replace(/,/g, '');
+                const totalAmount = parseFloat(totalAmountText) || 0;
+
+                if (!discountCode) {
+                    $('#discountMessage').text('Vui lòng nhập mã khuyến mãi').removeClass('text-success').addClass('text-danger');
+                    return;
+                }
+
+                if (totalAmount <= 0) {
+                    $('#discountMessage').text('Vui lòng chọn ngày thuê xe trước').removeClass('text-success').addClass('text-danger');
+                    return;
+                }
+
+                const btn = $(this);
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Đang kiểm tra...');
+                    
+                $.ajax({
+                    url: '/api/discounts/validate',
+                    method: 'POST',
+                    data: JSON.stringify({ code: discountCode }),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        if (response.isValid) {
+                            const discountAmount = totalAmount * (response.discountPercentage / 100);
+                            const newTotal = totalAmount - discountAmount;
+                            
+                            $('#discount').text(formatNumber(discountAmount));
+                            $('#totalAmount').text(formatNumber(newTotal));
+                            $('#discountMessage')
+                                .removeClass('text-danger')
+                                .addClass('text-success')
+                                .html(`<i class="bi bi-check-circle-fill me-1"></i> Mã giảm giá ${response.discountPercentage}% đã được áp dụng`);
+                        } else {
+                            $('#discountMessage')
+                                .removeClass('text-success')
+                                .addClass('text-danger')
+                                .html(`<i class="bi bi-x-circle-fill me-1"></i> ${response.message || 'Mã không hợp lệ'}`);
+                        }
+                    },
+                    error: function() {
+                        $('#discountMessage')
+                            .removeClass('text-success')
+                            .addClass('text-danger')
+                            .text('Không thể kiểm tra mã. Vui lòng thử lại');
+                    },
+                    complete: function() {
+                        btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Áp dụng');
+                    }
+                });
+            });
+            
+            // Validate form before submit
+            $('#bookingForm').on('submit', function(e) {
+                const pickupDate = new Date($('#pickupDate').val());
+                const returnDate = new Date($('#returnDate').val());
+                
+                if (!pickupDate || !returnDate) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn ngày nhận và trả xe');
+                    return false;
+                }
+                
+                if (returnDate <= pickupDate) {
+                    e.preventDefault();
+                    alert('Ngày trả xe phải sau ngày nhận xe');
+                    return false;
+                }
+
+                const paymentMethod = $('input[name="PaymentMethod"]:checked').val();
+                if (!paymentMethod) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn phương thức thanh toán');
+                    return false;
+                }
+                
+                return true;
+            });
+
+            // Initial calculation
+            calculateCost();
+        });
+    </script>
+}

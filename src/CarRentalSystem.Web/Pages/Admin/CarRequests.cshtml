@@ -1,0 +1,303 @@
+@page
+@model CarRentalSystem.Web.Pages.Admin.CarRequestsModel
+@{
+    ViewData["Title"] = "Duyệt xe";
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-car-front-fill text-primary me-2"></i>
+                Duyệt xe cho thuê
+            </h2>
+            <p class="text-muted mb-0">Xét duyệt xe đăng ký cho thuê</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#pending">
+                <i class="bi bi-hourglass-split me-1"></i>
+                Chờ duyệt <span class="badge bg-warning text-dark ms-1">@Model.PendingCars.Count</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#approved">
+                <i class="bi bi-check-circle me-1"></i>
+                Đã duyệt <span class="badge bg-success ms-1">@Model.ApprovedCars.Count</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Pending Tab -->
+        <div class="tab-pane fade show active" id="pending">
+            @if (Model.PendingCars.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var car in Model.PendingCars)
+                    {
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body p-0">
+                                    <!-- Car Images Carousel -->
+                                    @if (car.CarImages?.Any() == true)
+                                    {
+                                        <div id="carousel-@car.CarId" class="carousel slide" data-bs-ride="carousel">
+                                            <div class="carousel-inner">
+                                                @for (int i = 0; i < car.CarImages.Count; i++)
+                                                {
+                                                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                                                        <img src="@car.CarImages.ElementAt(i).ImageUrl" class="d-block w-100" alt="@car.Brand @car.Model" style="height: 300px; object-fit: cover;">
+                                                    </div>
+                                                }
+                                            </div>
+                                            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-@car.CarId" data-bs-slide="prev">
+                                                <span class="carousel-control-prev-icon"></span>
+                                            </button>
+                                            <button class="carousel-control-next" type="button" data-bs-target="#carousel-@car.CarId" data-bs-slide="next">
+                                                <span class="carousel-control-next-icon"></span>
+                                            </button>
+                                        </div>
+                                    }
+
+                                    <div class="p-4">
+                                        <!-- Car Info -->
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div>
+                                                <h4 class="fw-bold mb-1">@car.Brand @car.Model</h4>
+                                                <p class="text-muted mb-0">
+                                                    <i class="bi bi-calendar3 me-1"></i>
+                                                    Đăng ký: @car.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                        </div>
+
+                                        <!-- Owner Info -->
+                                        <div class="alert alert-light mb-3">
+                                            <strong>
+                                                <i class="bi bi-person-badge me-1"></i>
+                                                Chủ xe: @car.Owner?.FullName
+                                            </strong>
+                                            <br/>
+                                            <small class="text-muted">
+                                                CMND: @car.Owner?.IdentityCard | SĐT: @car.Owner?.PhoneNumber
+                                            </small>
+                                        </div>
+
+                                        <!-- Specifications -->
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Năm sản xuất</small>
+                                                <strong>@car.Year</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Biển số</small>
+                                                <strong>@car.LicensePlate</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Màu sắc</small>
+                                                <strong>@car.Color</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Số chỗ</small>
+                                                <strong>@car.SeatingCapacity chỗ</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Hộp số</small>
+                                                <strong>@car.TransmissionType</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Nhiên liệu</small>
+                                                <strong>@car.FuelType</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Địa điểm</small>
+                                                <strong>@car.Location</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">Giá thuê</small>
+                                                <strong class="text-primary">@car.DailyRate.ToString("N0")đ/ngày</strong>
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(car.Description))
+                                        {
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">Mô tả</small>
+                                                <p class="mb-0">@car.Description</p>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrEmpty(car.Features))
+                                        {
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">Tính năng</small>
+                                                <div class="d-flex gap-2 flex-wrap">
+                                                    @foreach (var feature in car.Features.Split(','))
+                                                    {
+                                                        <span class="badge bg-info">@feature.Trim()</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <!-- Actions -->
+                                        <div class="d-flex gap-2">
+                                            <form method="post" asp-page-handler="Approve" class="flex-fill">
+                                                <input type="hidden" name="carId" value="@car.CarId" />
+                                                <button type="submit" class="btn btn-success w-100">
+                                                    <i class="bi bi-check-lg me-1"></i>Duyệt xe
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal-@car.CarId">
+                                                <i class="bi bi-x-lg me-1"></i>Từ chối
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reject Modal -->
+                            <div class="modal fade" id="rejectModal-@car.CarId" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" asp-page-handler="Reject">
+                                            <input type="hidden" name="carId" value="@car.CarId" />
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Từ chối xe</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Bạn có chắc muốn từ chối xe <strong>@car.Brand @car.Model</strong>?</p>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Lý do từ chối</label>
+                                                    <textarea class="form-control" name="rejectReason" rows="3" placeholder="Nhập lý do từ chối..."></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mt-3 mb-0">Không có xe nào đang chờ duyệt</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Approved Tab -->
+        <div class="tab-pane fade" id="approved">
+            @if (Model.ApprovedCars.Any())
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">Xe</th>
+                                        <th class="py-3">Chủ xe</th>
+                                        <th class="py-3">Biển số</th>
+                                        <th class="py-3">Giá thuê</th>
+                                        <th class="py-3">Địa điểm</th>
+                                        <th class="py-3">Trạng thái</th>
+                                        <th class="py-3">Ngày duyệt</th>
+                                        <th class="py-3 text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var car in Model.ApprovedCars)
+                                    {
+                                        <tr>
+                                            <td class="px-4">
+                                                <div class="d-flex align-items-center">
+                                                    @if (car.CarImages?.Any() == true)
+                                                    {
+                                                        <img src="@car.CarImages.First().ImageUrl" alt="@car.Brand @car.Model" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                                    }
+                                                    <div>
+                                                        <strong>@car.Brand @car.Model</strong>
+                                                        <br/>
+                                                        <small class="text-muted">@car.Year</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@car.Owner?.FullName</td>
+                                            <td>@car.LicensePlate</td>
+                                            <td class="fw-bold">@car.DailyRate.ToString("N0")đ</td>
+                                            <td>@car.Location</td>
+                                            <td>
+                                                @if (car.Status == "Rented")
+                                                {
+                                                    <span class="badge bg-danger">Đang thuê</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Sẵn sàng</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @car.CreatedAt.ToString("dd/MM/yyyy")
+                                                </small>
+                                            </td>
+                                            <td class="text-center">
+                                                <a href="/Cars/Detail/@car.CarId" class="btn btn-sm btn-outline-primary" target="_blank">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mt-3 mb-0">Chưa có xe nào được duyệt</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

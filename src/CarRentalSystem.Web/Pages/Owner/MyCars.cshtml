@@ -1,0 +1,404 @@
+@page
+@model CarRentalSystem.Web.Pages.Owner.MyCarsModel
+@{
+    ViewData["Title"] = "Quản lý xe";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    var message = TempData["SuccessMessage"].ToString();
+    var parts = message.Split('|');
+    var title = parts.Length > 0 ? parts[0] : "Đã nộp đơn";
+    var detail = parts.Length > 1 ? parts[1] : message;
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            alert('@Html.Raw(title)\n\n@Html.Raw(detail)');
+        });
+    </script>
+}
+
+<style>
+    .mycars-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .page-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .car-grid-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        position: relative;
+    }
+    
+    .car-grid-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    
+    .car-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        position: relative;
+    }
+    
+    .car-status-overlay {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 10;
+    }
+    
+    .car-body {
+        padding: 1.5rem;
+    }
+    
+    .car-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+    
+    .car-specs {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin: 1rem 0;
+    }
+    
+    .car-spec-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .car-price {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #667eea;
+        margin: 1rem 0;
+    }
+    
+    .car-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .stats-mini {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9ff;
+        border-radius: 10px;
+        margin-top: 1rem;
+    }
+    
+    .stat-mini-item {
+        text-align: center;
+        flex: 1;
+    }
+    
+    .stat-mini-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    
+    .stat-mini-label {
+        font-size: 0.8rem;
+        color: #666;
+    }
+</style>
+
+<div class="mycars-container">
+    <div class="container">
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-2"></i>
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="fw-bold mb-2">
+                        <i class="bi bi-car-front text-primary me-2"></i>
+                        Quản lý xe của tôi
+                    </h2>
+                    <p class="text-muted mb-0">Tổng cộng: @Model.MyCars.Count xe</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <a href="/Owner/AddCar" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Thêm xe mới
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-card">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="pending">Chờ duyệt</option>
+                        <option value="available">Sẵn sàng</option>
+                        <option value="rented">Đang thuê</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="brandFilter">
+                        <option value="">Tất cả hãng xe</option>
+                        @foreach (var brand in Model.MyCars.Select(c => c.Brand).Distinct())
+                        {
+                            <option value="@brand">@brand</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Tìm kiếm xe...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="sortFilter">
+                        <option value="newest">Mới nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="price-high">Giá cao nhất</option>
+                        <option value="price-low">Giá thấp nhất</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cars Grid -->
+        @if (Model.MyCars.Any())
+        {
+            <div class="row g-4" id="carsGrid">
+                @foreach (var car in Model.MyCars)
+                {
+                    <div class="col-lg-4 col-md-6 car-item" 
+                         data-brand="@car.Brand" 
+                         data-status="@(car.Status == "Pending" ? "pending" : (car.Status == "Rented" ? "rented" : "available"))"
+                         data-price="@car.DailyRate"
+                         data-date="@car.CreatedAt.Ticks">
+                        <div class="car-grid-card">
+                            <!-- Status Badge -->
+                            <div class="car-status-overlay">
+                                @if (car.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                                    </span>
+                                }
+                                else if (car.Status == "Rented")
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-lock-fill"></i> Đang thuê
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle-fill"></i> Sẵn sàng
+                                    </span>
+                                }
+                            </div>
+
+                            <!-- Car Image -->
+                            @if (car.CarImages?.Any() == true)
+                            {
+                                <img src="@car.CarImages.First().ImageUrl" class="car-image" alt="@car.Brand @car.Model">
+                            }
+                            else
+                            {
+                                <div class="bg-secondary car-image d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-car-front text-white" style="font-size: 4rem;"></i>
+                                </div>
+                            }
+
+                            <!-- Car Info -->
+                            <div class="car-body">
+                                <div class="car-title">@car.Brand @car.Model</div>
+                                <div class="text-muted small">@car.Year - Biển số: @car.LicensePlate</div>
+
+                                <div class="car-specs">
+                                    <div class="car-spec-item">
+                                        <i class="bi bi-people text-primary"></i>
+                                        <span>@car.SeatingCapacity chỗ</span>
+                                    </div>
+                                    <div class="car-spec-item">
+                                        <i class="bi bi-gear text-primary"></i>
+                                        <span>@car.TransmissionType</span>
+                                    </div>
+                                    <div class="car-spec-item">
+                                        <i class="bi bi-fuel-pump text-primary"></i>
+                                        <span>@car.FuelType</span>
+                                    </div>
+                                </div>
+
+                                <div class="car-price">@car.DailyRate.ToString("N0")đ/ngày</div>
+
+                                @if (car.Status == "Available" || car.Status == "Rented")
+                                {
+                                    <!-- Mini Stats - Only show for approved cars -->
+                                    <div class="stats-mini">
+                                        <div class="stat-mini-item">
+                                            <div class="stat-mini-value">@(car.Bookings?.Count(b => b.Status == "Completed") ?? 0)</div>
+                                            <div class="stat-mini-label">Chuyến</div>
+                                        </div>
+                                        <div class="stat-mini-item">
+                                            <div class="stat-mini-value">@((car.Reviews?.Average(r => r.Rating) ?? 0).ToString("0.0"))</div>
+                                            <div class="stat-mini-label">Đánh giá</div>
+                                        </div>
+                                        <div class="stat-mini-item">
+                                            <div class="stat-mini-value">@((car.Bookings?.Where(b => b.Status == "Completed" || b.Status == "Confirmed").Sum(b => b.TotalCost) ?? 0).ToString("N0"))đ</div>
+                                            <div class="stat-mini-label">Thu nhập</div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (car.Status == "Pending")
+                                {
+                                    <div class="alert alert-info py-2 px-3 mt-3 mb-0 small">
+                                        <i class="bi bi-info-circle"></i> Đơn đang chờ staff duyệt. Xe sẽ hiện trên trang thuê sau khi được duyệt.
+                                    </div>
+                                }
+
+                                <!-- Actions -->
+                                <div class="car-actions mt-3">
+                                    <a href="/Owner/EditCar/@car.CarId" class="btn btn-outline-primary flex-fill">
+                                        <i class="bi bi-pencil"></i> Sửa
+                                    </a>
+                                    <a href="/Cars/Detail/@car.CarId" class="btn btn-outline-info flex-fill" target="_blank">
+                                        <i class="bi bi-eye"></i> Xem
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@car.CarId">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delete Modal -->
+                        <div class="modal fade" id="deleteModal-@car.CarId" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" asp-page-handler="Delete">
+                                        <input type="hidden" name="carId" value="@car.CarId" />
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Xóa xe</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Bạn có chắc muốn xóa xe <strong>@car.Brand @car.Model</strong>?</p>
+                                            <p class="text-danger small">
+                                                <i class="bi bi-exclamation-triangle"></i>
+                                                Lưu ý: Không thể xóa xe đang có đơn thuê đang hoạt động
+                                            </p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-danger">Xóa xe</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm text-center py-5" style="background: white; border-radius: 20px;">
+                <i class="bi bi-car-front text-muted" style="font-size: 5rem;"></i>
+                <h4 class="mt-3 mb-3">Bạn chưa có xe nào</h4>
+                <p class="text-muted mb-4">Bắt đầu cho thuê xe của bạn ngay hôm nay!</p>
+                <a href="/Owner/AddCar" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Thêm xe đầu tiên
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Client-side filtering and sorting
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusFilter = document.getElementById('statusFilter');
+        const brandFilter = document.getElementById('brandFilter');
+        const searchInput = document.getElementById('searchInput');
+        const sortFilter = document.getElementById('sortFilter');
+        const carItems = document.querySelectorAll('.car-item');
+
+        function filterAndSort() {
+            const statusValue = statusFilter.value;
+            const brandValue = brandFilter.value;
+            const searchValue = searchInput.value.toLowerCase();
+            const sortValue = sortFilter.value;
+
+            let visibleItems = Array.from(carItems).filter(item => {
+                const matchStatus = !statusValue || item.dataset.status === statusValue;
+                const matchBrand = !brandValue || item.dataset.brand === brandValue;
+                const matchSearch = !searchValue || item.textContent.toLowerCase().includes(searchValue);
+                
+                if (matchStatus && matchBrand && matchSearch) {
+                    item.style.display = '';
+                    return true;
+                } else {
+                    item.style.display = 'none';
+                    return false;
+                }
+            });
+
+            // Sort visible items
+            visibleItems.sort((a, b) => {
+                switch(sortValue) {
+                    case 'newest':
+                        return parseInt(b.dataset.date) - parseInt(a.dataset.date);
+                    case 'oldest':
+                        return parseInt(a.dataset.date) - parseInt(b.dataset.date);
+                    case 'price-high':
+                        return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                    case 'price-low':
+                        return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                }
+            });
+
+            const grid = document.getElementById('carsGrid');
+            visibleItems.forEach(item => grid.appendChild(item));
+        }
+
+        statusFilter.addEventListener('change', filterAndSort);
+        brandFilter.addEventListener('change', filterAndSort);
+        searchInput.addEventListener('input', filterAndSort);
+        sortFilter.addEventListener('change', filterAndSort);
+    });
+</script>

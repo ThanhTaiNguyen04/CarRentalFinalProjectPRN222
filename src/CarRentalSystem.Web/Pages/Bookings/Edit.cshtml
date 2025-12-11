@@ -1,0 +1,119 @@
+@page
+@model CarRentalSystem.Web.Pages.Bookings.EditModel
+@{
+    ViewData["Title"] = "Chỉnh sửa booking";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-page="/Bookings/MyBookings">Chuyến của tôi</a></li>
+            <li class="breadcrumb-item active">Chỉnh sửa booking #@Model.BookingId</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa booking #@Model.BookingId</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        <input type="hidden" asp-for="BookingId" />
+                        <input type="hidden" asp-for="CarId" />
+
+                        <!-- Customer Information -->
+                        <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-person-circle me-2"></i>Thông tin người thuê</h6>
+                        <div class="row g-3 mb-4 pb-4 border-bottom">
+                            <div class="col-md-12">
+                                <label asp-for="CustomerName" class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input asp-for="CustomerName" class="form-control" />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CustomerPhone" class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input asp-for="CustomerPhone" class="form-control" />
+                                <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CustomerEmail" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input asp-for="CustomerEmail" class="form-control" />
+                                <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Rental Period -->
+                        <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-calendar-range me-2"></i>Thời gian thuê xe</h6>
+                        <div class="row g-3 mb-4 pb-4 border-bottom">
+                            <div class="col-md-6">
+                                <label asp-for="PickupDate" class="form-label fw-semibold">Ngày nhận xe <span class="text-danger">*</span></label>
+                                <input asp-for="PickupDate" type="date" class="form-control" id="pickupDate" />
+                                <span asp-validation-for="PickupDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ReturnDate" class="form-label fw-semibold">Ngày trả xe <span class="text-danger">*</span></label>
+                                <input asp-for="ReturnDate" type="date" class="form-control" id="returnDate" />
+                                <span asp-validation-for="ReturnDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-geo-alt me-2"></i>Địa điểm</h6>
+                        <div class="row g-3 mb-4 pb-4 border-bottom">
+                            <div class="col-md-6">
+                                <label asp-for="PickupLocation" class="form-label fw-semibold">Địa điểm nhận xe</label>
+                                <input asp-for="PickupLocation" class="form-control" />
+                                <span asp-validation-for="PickupLocation" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ReturnLocation" class="form-label fw-semibold">Địa điểm trả xe</label>
+                                <input asp-for="ReturnLocation" class="form-control" />
+                                <span asp-validation-for="ReturnLocation" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Special Requests -->
+                        <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-chat-dots me-2"></i>Ghi chú</h6>
+                        <div class="mb-4">
+                            <textarea asp-for="SpecialRequests" class="form-control" rows="4" placeholder="Nhập yêu cầu đặc biệt (nếu có)"></textarea>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary w-100 py-2">
+                                    <i class="bi bi-check-circle"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <a asp-page="/Bookings/Details" asp-route-id="@Model.BookingId" class="btn btn-outline-secondary w-100 py-2">
+                                    <i class="bi bi-x-circle"></i> Hủy
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            const today = new Date().toISOString().split('T')[0];
+            $('#pickupDate').attr('min', today);
+            $('#returnDate').attr('min', today);
+            
+            $('#pickupDate').on('change', function() {
+                const pickupDate = $(this).val();
+                if (pickupDate) {
+                    $('#returnDate').attr('min', pickupDate);
+                }
+            });
+        });
+    </script>
+}

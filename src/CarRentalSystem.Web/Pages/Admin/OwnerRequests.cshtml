@@ -1,0 +1,209 @@
+@page
+@model CarRentalSystem.Web.Pages.Admin.OwnerRequestsModel
+@{
+    ViewData["Title"] = "Duyệt chủ xe";
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-person-check text-primary me-2"></i>
+                Duyệt chủ xe
+            </h2>
+            <p class="text-muted mb-0">Xét duyệt yêu cầu trở thành chủ xe</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#pending">
+                <i class="bi bi-hourglass-split me-1"></i>
+                Chờ duyệt <span class="badge bg-warning text-dark ms-1">@Model.PendingOwners.Count</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#approved">
+                <i class="bi bi-check-circle me-1"></i>
+                Đã duyệt <span class="badge bg-success ms-1">@Model.ApprovedOwners.Count</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Pending Tab -->
+        <div class="tab-pane fade show active" id="pending">
+            @if (Model.PendingOwners.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var owner in Model.PendingOwners)
+                    {
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="fw-bold mb-1">@owner.FullName</h5>
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar3 me-1"></i>
+                                                Đăng ký: @owner.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                    </div>
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">CMND/CCCD</small>
+                                            <strong>@owner.IdentityCard</strong>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">GPLX</small>
+                                            <strong>@owner.DrivingLicense</strong>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="d-flex gap-2">
+                                        <form method="post" asp-page-handler="Approve" class="flex-fill">
+                                            <input type="hidden" name="ownerId" value="@owner.OwnerId" />
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="bi bi-check-lg me-1"></i>Duyệt
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal-@owner.OwnerId">
+                                            <i class="bi bi-x-lg me-1"></i>Từ chối
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reject Modal -->
+                            <div class="modal fade" id="rejectModal-@owner.OwnerId" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" asp-page-handler="Reject">
+                                            <input type="hidden" name="ownerId" value="@owner.OwnerId" />
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Từ chối đơn đăng ký</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Bạn có chắc muốn từ chối đơn đăng ký của <strong>@owner.FullName</strong>?</p>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Lý do từ chối</label>
+                                                    <textarea class="form-control" name="rejectReason" rows="3" placeholder="Nhập lý do từ chối..."></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mt-3 mb-0">Không có đơn đăng ký nào đang chờ duyệt</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Approved Tab -->
+        <div class="tab-pane fade" id="approved">
+            @if (Model.ApprovedOwners.Any())
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">Chủ xe</th>
+                                        <th class="py-3">CMND/CCCD</th>
+                                        <th class="py-3">GPLX</th>
+                                        <th class="py-3">Đánh giá</th>
+                                        <th class="py-3 text-center">Số chuyến</th>
+                                        <th class="py-3">Ngày duyệt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var owner in Model.ApprovedOwners)
+                                    {
+                                        <tr>
+                                            <td class="px-4">
+                                                <strong>@owner.FullName</strong>
+                                                <br/>
+                                                <small class="text-muted">ID: @owner.OwnerId</small>
+                                            </td>
+                                            <td>@owner.IdentityCard</td>
+                                            <td>@owner.DrivingLicense</td>
+                                            <td>
+                                                @if (owner.Rating > 0)
+                                                {
+                                                    <div class="badge bg-warning text-dark">
+                                                        <i class="bi bi-star-fill"></i> @string.Format("{0:0.0}", owner.Rating)
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Chưa có</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info">@owner.TotalTrips</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @owner.CreatedAt.ToString("dd/MM/yyyy")
+                                                </small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mt-3 mb-0">Chưa có chủ xe nào được duyệt</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
